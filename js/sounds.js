@@ -2,7 +2,7 @@
 export const PAD = 0.15, MARK = 0.1, RING = 495.3;
 export const CLIPS = { tap: [0.3, 0.2], bubble: [0.7, 1.505], page: [2.405, 0.295], leaf: [2.9, 0.84], snip: [3.94, 0.16], spray: [4.3, 0.33], dig: [4.83, 0.77], stone: [5.8, 0.524], splash: [6.524, 0.684], drum: [7.408, 1.8], cork: [9.408, 1.66], corkpop: [11.268, 0.529], clink: [11.997, 2.1], knock: [14.297, 0.581], door: [15.078, 1.688], bell: [16.966, 1.698], coin: [18.864, 0.73], till: [19.794, 2.126], purr: [22.12, 2.595], bark: [24.915, 0.46], dogpant: [25.575, 3.25], good: [29.025, 2.99], bad: [32.215, 0.544], win: [32.959, 2.942], cheer: [36.101, 3.9], clapone: [40.201, 2.149], frost: [42.55, 2.012], glassring: [44.762, 4.2], pour: [49.162, 5.7], hail: [55.062, 3.5], thunder: [58.762, 8] };
 export const OUT = { spring: 57, summer: 57, autumn: 57, winter: 49, rain: 57 };
-export const LEN = { birgitta: 58.06, farm: 62.49, panel: 46.188, noor: 74.8, conny: 47.24, haruka: 62.75333, elis: 74.59, luka: 51.47, anselme: 65.67, carlo: 79.11, morava: 71.68, ondrej: 49.4, theo: 69.34, langhe: 43.44, bohus: 49.98, madeleine: 57.53, penedes: 74.05, fanny: 74.75, solange: 63.76, majken: 59.76, asger: 45.23, rune: 68.5, sami: 73.95, britt: 48.71, gorel: 73.05, tilda: 65.92, nuria: 82.62, duje: 69.8, nives: 62.26, brda: 59.2 };
+export const LEN = { birgitta: 58.06, farm: 62.49, panel: 46.188, noor: 74.8, conny: 47.24, haruka: 62.75333, elis: 74.59, luka: 51.47, anselme: 65.67, carlo: 79.11, morava: 71.68, ondrej: 49.4, theo: 69.34, langhe: 43.44, bohus: 49.98, madeleine: 57.53, penedes: 74.05, fanny: 74.75, solange: 63.76, majken: 59.76, asger: 45.23, rune: 68.5, sami: 73.95, britt: 48.71, gorel: 73.05, tilda: 65.92, nuria: 82.62, duje: 69.8, nives: 62.23501, brda: 59.2, beatrice: 74.62, jordi: 70.88, alsace: 63.22 };
 // what the sign by the door says
 export const PLAYING = {
   birgitta: 'A guitar polka from the kitchen radio',
@@ -26,6 +26,8 @@ export const PLAYING = {
   carlo: 'High noon in Alba. Somebody orders tajarin',
   nuria: 'A song for the birds, on guitar, next to the grill',
   duje: 'An old dance that keeps changing feet. Mind the olive oil',
+  beatrice: 'Mozart, at the speed of somebody choosing a bottle',
+  jordi: 'The sax has somewhere to be. The anchovies do not',
   theo: 'A violin and a guitar, making it up as they go',
   madeleine: 'A harp in the park. The orange trees hold their breath',
   solange: 'A very French waltz. It is Finnish, but do not say so',
@@ -33,6 +35,7 @@ export const PLAYING = {
   morava: 'First slowly. Then not slowly at all',
   nives: 'The band thinks this is in three. The band is not sure',
   brda: 'It stops for one second, as if somebody had asked who is paying',
+  alsace: 'A bassoon in clogs, on its best behaviour',
   langhe: 'A dance for people who bow to each other first',
   penedes: 'Gralles in the square. The giant is out dancing',
 };
@@ -45,11 +48,11 @@ export const PLAYERS = [
   ['Funkula', 'Juanitos', 'CC BY 2.0 FR', 'https://freemusicarchive.org/music/Juanitos/Exotica/juanitos_-_07_-_funkula/'],
   ['Forgotten Love', 'Shades of Blue, USAF Band of Mid-America', 'public domain', 'https://www.dvidshub.net/video/769809/forgotten-love-tsgt-caleb-brinkley-jazz-combo-sunday-jazz-brunch-series'],
   ['Not Drunk', 'The Joy Drops', 'CC BY 4.0', 'https://freemusicarchive.org/music/The_Joy_Drops/Not_Drunk_EP/NotDrunk-mix-full-band-no-vocal/'],
-  ['Olvidando (Per a T. C.)', 'Leandro Perpiñán Quartet', 'CC BY 3.0', 'https://archive.org/details/jamendo-109284'],
+  ['Lovers Again', 'Leandro Perpiñán Quartet', 'CC BY 3.0', 'https://archive.org/details/jamendo-109284'],
   ['Kadrilj från Skåne', 'Skånes Spelmansförbund', 'CC0', 'https://commons.wikimedia.org/wiki/File:Kadrilj_från_Skåne_-_SMV_-_SVA_BB_5305_09.wav'],
   ['Tarantella', 'Air Force Strings, United States Air Force Band', 'public domain', 'https://commons.wikimedia.org/wiki/File:Tarantella_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3'],
   ['Waltz in A flat major, Op. 69 No. 1 (Frédéric Chopin)', 'Luke Faulkner, piano', 'public domain', 'https://archive.org/details/MusopenChopinWaltzOp69no1'],
-  ['The Lark, Menuetto (Joseph Haydn)', 'a string quartet recorded for Musopen', 'public domain', 'https://archive.org/details/MusopenCollectionAsFlac'],
+  ['Quartet in C major, Menuetto (W. A. Mozart)', 'a string quartet recorded for Musopen', 'public domain', 'https://archive.org/details/MusopenCollectionAsFlac'],
   ['Raga Yaman', 'Arvind Singh, sitar, and Govind Shukla, tabla', 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Raga_Yaman._Benares..webm'],
   ['Cadillac', 'Max Impact, United States Air Force Band', 'public domain', 'https://commons.wikimedia.org/wiki/File:Cadillac_-_Max_Impact_-_United_States_Air_Force_Band.mp3'],
   ['Selassie I Dub Intro', 'Jah Roots', 'CC BY 2.5', 'https://archive.org/details/JAHROOTSSteppinOutOfBabylonFirstalbum_0'],
@@ -66,6 +69,7 @@ export const PLAYERS = [
   ['Csárdás (Vittorio Monti)', 'The United States Air Force Band', 'public domain', 'https://commons.wikimedia.org/wiki/File:USAFB_Czardas.ogg'],
   ['Bourrée in 3 (dacht ik)', 'Gonnagles', 'CC BY 4.0', 'https://gonnagles.bandcamp.com/track/bourr-e-in-3-dacht-ik'],
   ['L’Orage', 'Gonnagles', 'CC BY 4.0', 'https://gonnagles.bandcamp.com/track/lorage'],
+  ['Gran Partita, Menuetto (W. A. Mozart)', '“The President’s Own” United States Marine Band', 'public domain', 'https://commons.wikimedia.org/wiki/File:Mozart%27s_Serenade_No._10_%22Grand_Partita%22_-_IV._Menuetto._Allegretto_-_United_States_Marine_Band.mp3'],
   ['Contradanza in Re', 'Piccola Orchestra Popolare Cantodinizio', 'CC BY-SA 3.0', 'https://archive.org/details/jamendo-264073'],
   ['El gegant del pi', 'gralla players, recorded by marsal.oido', 'CC BY 4.0', 'https://freesound.org/people/marsal.oido/sounds/586887/'],
 ];
@@ -74,6 +78,7 @@ export const SMALL = [
   ['Porto, tasting room', 'maciej janasik', 'public domain', 'https://archive.org/details/aporee_20145_23453'],
   ['The Lamb Pub, London', 'Toby Cottrell', 'public domain', 'https://archive.org/details/aporee_37009_42409'],
   ['Bruges - Bloc note 2024 - Pizzeria "Benvienuto"', 'Jean-François Cavro', 'public domain', 'https://archive.org/details/aporee_64096_73932'],
+  ['Sevilla - Pizzeria Uoni', 'Frank Schulte', 'public domain', 'https://archive.org/details/aporee_33785_38865'],
   ['Il Salento - Italian Restaurant Interior', 'Andreas Usenbenz', 'public domain', 'https://archive.org/details/aporee_16476_19096'],
   ['The Sunken Hum Broadcast 345 - Antique Clock Shop', 'Natalia Beylis', 'public domain', 'https://archive.org/details/aporee_23777_27628'],
   ['Interior: Rain and Clockwork, London', 'Tiago CarvE', 'public domain', 'https://archive.org/details/aporee_48794_82775'],

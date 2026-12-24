@@ -24,6 +24,8 @@ Every sound in the game is a recording. They were shortened, levelled and mixed 
 - “Lone Ranger Guitar Theme”, TheoJT. CC BY 4.0. <https://freesound.org/people/TheoJT/sounds/875526/>
 - “El cant dels ocells”, Eduardo Zudaire, guitar. CC0. <https://archive.org/details/ElCantDelsOcells_787>
 - “Canarios”, Mark Bodino, guitar. CC BY 3.0. <https://archive.org/details/jamendo-170782>
+- “Quartet in C major, Menuetto (W. A. Mozart)”, a string quartet recorded for Musopen. public domain. <https://archive.org/details/MusopenCollectionAsFlac>
+- “Lovers Again”, Leandro Perpiñán Quartet. CC BY 3.0. <https://archive.org/details/jamendo-109284>
 - “Improvisation in G”, Yael Bat-Shimon, violin, and Ariel Burger, guitar. CC BY 3.0. <https://archive.org/details/YaelBat-shimonAndArielBurger-Improvisations>
 - “Danse profane (Claude Debussy)”, Karen Grimsey, harp, with the United States Marine Chamber Orchestra. public domain. <https://commons.wikimedia.org/wiki/File:Danse_Profane.ogg>
 - “Metsäkukkia”, Accordeus. CC BY 2.5. <https://archive.org/details/Accordeus>
@@ -31,6 +33,7 @@ Every sound in the game is a recording. They were shortened, levelled and mixed 
 - “Csárdás (Vittorio Monti)”, The United States Air Force Band. public domain. <https://commons.wikimedia.org/wiki/File:USAFB_Czardas.ogg>
 - “Bourrée in 3 (dacht ik)”, Gonnagles. CC BY 4.0. <https://gonnagles.bandcamp.com/track/bourr-e-in-3-dacht-ik>
 - “L’Orage”, Gonnagles. CC BY 4.0. <https://gonnagles.bandcamp.com/track/lorage>
+- “Gran Partita, Menuetto (W. A. Mozart)”, “The President’s Own” United States Marine Band. public domain. <https://commons.wikimedia.org/wiki/File:Mozart%27s_Serenade_No._10_%22Grand_Partita%22_-_IV._Menuetto._Allegretto_-_United_States_Marine_Band.mp3>
 - “Contradanza in Re”, Piccola Orchestra Popolare Cantodinizio. CC BY-SA 3.0. <https://archive.org/details/jamendo-264073>
 - “El gegant del pi”, gralla players, recorded by marsal.oido. CC BY 4.0. <https://freesound.org/people/marsal.oido/sounds/586887/>
 
@@ -38,6 +41,7 @@ Every sound in the game is a recording. They were shortened, levelled and mixed 
 - “Porto, tasting room”, maciej janasik. public domain. <https://archive.org/details/aporee_20145_23453>
 - “The Lamb Pub, London”, Toby Cottrell. public domain. <https://archive.org/details/aporee_37009_42409>
 - “Bruges - Bloc note 2024 - Pizzeria "Benvienuto"”, Jean-François Cavro. public domain. <https://archive.org/details/aporee_64096_73932>
+- “Sevilla - Pizzeria Uoni”, Frank Schulte. public domain. <https://archive.org/details/aporee_33785_38865>
 - “Il Salento - Italian Restaurant Interior”, Andreas Usenbenz. public domain. <https://archive.org/details/aporee_16476_19096>
 - “The Sunken Hum Broadcast 345 - Antique Clock Shop”, Natalia Beylis. public domain. <https://archive.org/details/aporee_23777_27628>
 - “Interior: Rain and Clockwork, London”, Tiago CarvE. public domain. <https://archive.org/details/aporee_48794_82775>
