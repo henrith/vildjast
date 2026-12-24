@@ -29,7 +29,7 @@ async function call(body) {
   } catch (e) { const code = e.code && typeof e.code === 'string' ? e.code : e.name === 'AbortError' ? 'late' : 'net'; last = code; throw trouble(code); } finally { clearTimeout(t); }
 }
 export const TROUBLE = {
-  word: 'The invitation word was not recognised. Enter it again, or pick a written line.', slow: 'Too many words at once. Wait a minute, or pick a written line.', day: 'That was all the free talk for today. The written lines still work.',
+  word: 'The invitation word was not recognised. Enter it again, or pick a written line.', guess: 'Too many wrong words. Wait ten minutes and try again.', slow: 'Too many words at once. Wait a minute, or pick a written line.', day: 'That was all the free talk for today. The written lines still work.',
   late: 'They were distracted and did not hear you. Your words are still here, so try again.', net: 'No connection right now. Your words are still here.', down: 'The line is down right now. Your words are still here, and the written lines still work.', empty: 'They did not quite catch that. Your words are still here.', refused: 'They pretend not to have heard that. Try saying it another way.', spent: 'The talk budget for this month is used up. The written lines still work.',
 };
 // everything the judge needs to know about the moment

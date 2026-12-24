@@ -26,14 +26,14 @@ export function makeHandler({ env, ask, now = Date.now }) {
     if (!env.ANTHROPIC_API_KEY || !plain(env.INVITE_WORD)) return answer(503, { code: 'down' }); // not set up yet: closed, never open to all
 
     const who = req.headers.get('x-real-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'somebody';
-    if (recent(wrong, who, LIMIT.wrongFor).length >= LIMIT.wrong) return answer(429, { code: 'slow' });
+    if (recent(wrong, who, LIMIT.wrongFor).length >= LIMIT.wrong) return answer(429, { code: 'guess' });
     let word = ''; try { word = decodeURIComponent(req.headers.get('x-word') || ''); } catch { /* not a word */ }
     if (!same(plain(word), plain(env.INVITE_WORD))) { note(wrong, who); return answer(401, { code: 'word' }); }
 
     if (+(req.headers.get('content-length') || 0) > LIMIT.body) return answer(413, { code: 'empty' });
     let body; try { const raw = await req.text(); if (raw.length > LIMIT.body) return answer(413, { code: 'empty' }); body = JSON.parse(raw); } catch { return answer(400, { code: 'empty' }); }
     if (body?.hello === true) return answer(200, { ok: true });
-    const q = clean(body); if (!q.text || !q.ask || !q.who.name || !q.wine.name) return answer(400, { code: 'empty' });
+    let q; try { q = clean(body); } catch { return answer(400, { code: 'empty' }); } if (!q.text || !q.ask || !q.who.name || !q.wine.name) return answer(400, { code: 'empty' });
 
     const h = recent(seen, who, 3600e3), t = now(); if (h.length >= LIMIT.hour || h.filter(x => t - x < 60e3).length >= LIMIT.minute) return answer(429, { code: 'slow' });
     const d = new Date(t).toISOString().slice(0, 10); if (d !== day) { day = d; today = 0; }

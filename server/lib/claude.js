@@ -19,7 +19,7 @@ export const asker = (client, Errors) => async c => {
   catch (e) {
     const kind = e?.errorCode ?? e?.error?.error?.details?.error_code ?? e?.type; // the kind of trouble, never the words
     console.error('claude said no:', e?.status || '-', kind || '-');
-    if (e?.status === 402 || e?.type === 'billing_error' || kind === 'enforced_spend_limit_reached') throw fail('spent', 503);
+    if (e?.status === 402 || e?.type === 'billing_error' || kind === 'enforced_spend_limit_reached' || /^You have reached your specified .*usage limits/.test(e?.apiMessage || '')) throw fail('spent', 503); // the last one is a limit you set yourself, which comes as a plain 400
     if (e instanceof Errors.AuthenticationError || e instanceof Errors.PermissionDeniedError) throw fail('down', 503);
     if (e instanceof Errors.RateLimitError) throw fail('slow', 429);
     if (e instanceof Errors.APIConnectionTimeoutError) throw fail('late', 504);
