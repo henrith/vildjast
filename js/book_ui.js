@@ -1,0 +1,82 @@
+// The shop, the field book, the year's almanac, the blind tasting and the final reckoning.
+import { X, A, IN, V, M, btn, meter, attr, open, say, starRow, icon, esc, kr } from './app.js';
+import { R, clamp, stream, fame } from './rules.js';
+import { SITES, GRAPES, SHOP, CRITTERS, critterHere, tag } from './world.js';
+import * as Sim from './sim.js';
+import * as Flow from './flow.js';
+import { WINES, urlOf, TYPES } from './wines.js';
+import { bunch, critter, kitArt, glass, GLASS, portrait, bottleArt, wineColour, svg } from './art.js';
+import { chips, guide, first } from './field.js';
+import { WINTER } from './road_ui.js';
+import { clockRow } from './cellar_ui.js';
+import { BOOK, SOURCES, LETTERS } from './notes.js';
+import { sfx, playWine } from './audio.js';
+import { TERMS, GROUPS } from './nerd.js';
+import { layers, readTerm, infoOn, setInfo } from './info.js';
+import { handLog } from './help_ui.js';
+
+V.shop = () => {
+  const s = X.s, cnt = k => s.kit[k] || 0;
+  return `<div class="hd2"><h1>The village shop</h1><p>Open when Ulla feels like it. You have ${kr(s.money)}, and next winter will cost ${kr(R.money.yearly + R.money.perBlock * s.blocks.filter(b => b.grape).length)}.</p></div><ul class="goods">${Object.entries(SHOP).map(z => [...z, z[1].many ? cnt(z[0]) >= z[1].many : cnt(z[0])]).sort((a, b) => !!a[2] - !!b[2]).map(([k, g, full]) => { return `<li class="${full ? 'own' : ''}">${kitArt(k)}<div><h3>${g.name}</h3><p>${g.line}</p>${full ? `<p class="new">${g.many ? `You have ${cnt(k)}, and no room for more.` : 'Yours.'}</p>` : btn(g.yearly ? 'Hire for a year' : 'Buy', 'buy', k, { sub: kr(g.cost) + (g.many && cnt(k) ? `, you have ${cnt(k)}` : ''), off: s.money < g.cost ? `${kr(g.cost)}, more than you have` : '' })}</div></li>`; }).join('')}</ul>`;
+};
+A.buy = k => { const why = Sim.buy(X.s, k); if (why) return say(why); sfx('coin'); say({ nets: 'White nets, folded like sails.', station: 'It beeps when it is about to rain. You were going to notice, but still.', kestrel: 'You nail it to a pole and wait.', hotel: 'Check-in is from three o\'clock.', sheep: 'Their names are Gunilla, Bengt and Little My.', compost: 'It steams on cold mornings.', tank: 'The first drop makes a sound like a coin.', steel: 'It hums when you knock on it.', barrel: 'It has held Chardonnay, and it remembers.', amphora: 'It took two people and one bad word to get it down the stairs.', room: 'You passed the test on the alcohol act. The certificate hangs a little crooked.', apprentice: 'Elsa arrives with her own secateurs and opinions about yours.' }[k], k === 'sheep' ? 'sheep' : ''); };
+
+// ---------- field book ----------
+const TABS = [['basics', 'Rules'], ['words', 'Glossary'], ['grapes', 'Grapes'], ['animals', 'Animals'], ['wines', 'Real wines'], ['wishes', 'Wishes'], ['past', 'Past years'], ['real', 'What is real']];
+V.book = () => {
+  const s = X.s, t = s.road && X.U.book === 'wishes' ? 'basics' : X.U.book || 'basics', sec = a => a.map(([h, ps]) => `<section><h2>${h}</h2>${ps.map(p => `<p>${esc(p)}</p>`).join('')}</section>`).join('');
+  const body = {
+    basics: () => `<div class="prose">${sec(BOOK.basics.sections())}</div>`,
+    words: () => { const f = X.U.wg || 'vines', keys = Object.keys(TERMS), n = keys.filter(readTerm).length; return `<div class="wordhead"><p>Everything behind the small i’s, and where the nerd notes come from. You have opened ${n} of ${keys.length} of them out in the game.</p><label class="sw"><input type="checkbox" id="infosw" data-i="infosw" ${infoOn() ? 'checked' : ''}><span>Show the small i’s</span></label></div><div class="sites small" role="group" aria-label="Subject">${Object.entries(GROUPS).map(([k, t]) => `<button type="button" id="wg-${k}" ${attr('wg', k)} aria-pressed="${f === k}"><b>${t}</b></button>`).join('')}</div><div class="words">${keys.filter(k => TERMS[k].g === f).sort((a, b) => TERMS[a].t.localeCompare(TERMS[b].t)).map(k => `<article>${layers(k)}</article>`).join('')}</div>`; },
+    real: () => `<div class="prose">${sec(BOOK.real.sections())}<section><h2>Sources</h2><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></section></div>`,
+    grapes: () => `<ul class="nursery">${Object.entries(GRAPES).map(([k, g]) => `<li>${bunch(k)}<div><h3>${g.name} <small>${g.kind}</small></h3><p>${g.line}</p><p class="fine">${g.born} ${g.fact}</p><p class="lbl">Fresh, just ripe, very ripe</p>${chips(g.fresh)}${chips(g.ripeT)}${chips(g.over)}</div></li>`).join('')}</ul>`,
+    animals: () => `<ul class="album">${Object.entries(CRITTERS).filter(([k]) => s.critters[k] || s.road?.zoo?.[k] || critterHere(k, Sim.landOf(s))).map(([k, c]) => !s.critters[k] && s.road?.zoo?.[k] ? `<li>${critter(k)}<h3>${c.name}</h3><p>${c.fact}</p><p class="fine">Met in ${SITES.find(z => z.id === s.road.zoo[k]).name}.</p></li>` : s.critters[k] ? `<li>${critter(k)}<h3>${c.name}</h3><p>${c.fact}</p><p class="fine">${c.perk} Here since ${s.critters[k]}.</p></li>` : `<li class="shade">${critter(k)}<h3>Not here yet</h3><p>${c.when}</p></li>`).join('')}${s.tomte?.n ? `<li>${critter('tomte')}<h3>The tomte</h3><p>Every old Swedish farm had one, a small grey caretaker who looked after animals and tools. In Skåne he is called nisse. On Christmas Eve he wants porridge with butter on top, where he can see it.${Sim.landOf(s) === 'se' ? '' : ' Nobody remembers packing this one. He says he came with the car.'}</p><p class="fine">Found ${s.tomte.n} ${s.tomte.n === 1 ? 'time' : 'times'}.</p></li>` : `<li class="shade">${critter('tomte')}<h3>Someone else</h3><p>Who keeps sweeping the yard? Look out for a red hat, three times a season.</p></li>`}</ul>`,
+    wines: () => { const f = X.U.wf || 'all', list = WINES.filter(w => f === 'all' || (f === 'se' ? w.se : w.type === f)); return `<p>Real bottles with Systembolaget's own taste clocks. Your wines are compared with these.</p><div class="sites small" role="group" aria-label="Filter">${[['all', 'All'], ['se', 'Swedish'], ...Object.entries(TYPES)].map(([k, n]) => `<button type="button" id="wf-${k}" ${attr('wf', k)} aria-pressed="${f === k}"><b>${n}</b></button>`).join('')}</div><ul class="cellarlist">${list.map(w => `<li>${glass(GLASS[w.type], { fizz: w.type === 'petnat' || w.type === 'sparkling' })}<div><h3>${esc(w.name)} <small>${w.year || ''}</small></h3><p>${esc(w.maker)}, ${esc(w.from)}. ${esc(w.note)}</p><div class="bars">${['Sweetness', 'Body', 'Acidity', 'Grip'].map((n, i) => `<span>${n}<i><b style="width:${w.c[i] / 12 * 100}%"></b></i>${w.c[i]}</span>`).join('')}</div><p class="fine">${w.price} kr, ${w.ml / 10} cl, ${w.alc} %. ${w.tags.slice(0, 5).map(tag).join(', ')}. <a href="${urlOf(w)}" target="_blank" rel="noopener">Systembolaget</a></p></div></li>`).join('')}</ul>`; },
+    wishes: () => `<p>${first()} sends a postcard when you manage one of these. There is usually money in it.</p><ul class="wishes">${Object.entries(Flow.WISHES).map(([k, w]) => `<li class="${s.wishes[k] ? 'done' : ''}">${icon(s.wishes[k] ? 'check' : 'post')}<div><b>${w.t}</b><p>${w.d}</p><small>${s.wishes[k] ? `Done in ${s.wishes[k]}` : `${kr(w.money)}, +${w.rep} reputation`}</small></div></li>`).join('')}</ul>`,
+    past: () => s.history.length ? [...s.history].reverse().map(h => `<section class="past"><h2>${h.year}, ${h.word}</h2>${strip(h)}<ul>${h.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${h.hand ? `<h3>From Jonte’s logbook</h3>${handLog(h.hand)}` : ''}</section>`).join('') + ledger() : '<p>Nothing written yet. Come back after your first harvest.</p>',
+  }[t]();
+  return `<div class="hd2 hd3"><h1>Field book</h1><claude-share></claude-share></div><div class="sites" role="group" aria-label="Chapters">${TABS.filter(([k]) => k !== 'wishes' || !X.s?.road).map(([k, n]) => `<button type="button" id="bt-${k}" ${attr('chap', k)} aria-pressed="${t === k}"><b>${n}</b></button>`).join('')}</div>${body}`;
+};
+A.chap = v => { sfx('page'); X.U.book = v; }; A.wg = v => { X.U.wg = v; sfx('page'); }; IN.infosw = (v, _, el) => setInfo(el.checked); A.wf = v => { X.U.wf = v; sfx('tap'); }; A.wishes = () => { X.U.view = 'book'; X.U.book = 'wishes'; sfx('page'); scrollTo(0, 0); };
+function ledger() { const y = {}; for (const b of X.s.books) (y[b.y] ??= []).push(b); return `<section class="past"><h2>Money</h2>${Object.entries(y).reverse().map(([k, l]) => `<h3>${k}</h3><table class="led"><tbody>${l.map(b => `<tr><td>${esc(b.what)}</td><td>${b.n > 0 ? '+' : '−'}${kr(Math.abs(b.n))}</td></tr>`).join('')}</tbody></table>`).join('')}</section>`; }
+// thirty weeks at a glance: warmth above, rain below
+function strip(h) {
+  const n = h.strip.length, w = 100 / n;
+  return `<figure class="strip"><div role="img" aria-label="Weekly temperature and rain, April to October ${h.year}">${h.strip.map(([t, r]) => `<i><b style="height:${clamp(t / 25 * 100, 4, 100)}%;background:${t > 19 ? '#ff7f56' : t > 14 ? '#ffb338' : t > 9 ? '#ffdc7a' : '#9fd0ea'}"></b><u style="height:${clamp(r / 60 * 100, 0, 100)}%"></u></i>`).join('')}</div><figcaption><span>April</span><span>July</span><span>October</span></figcaption><p class="fine">Bars up are warmth, bars down are rain. ${h.gdd} degree days and ${h.rain} mm in all.</p></figure>`;
+}
+
+// ---------- the year in review ----------
+M.almanac = () => {
+  const s = X.s, h = s.history[s.history.length - 1], moved = s.movedIn || [], l = s.road ? WINTER[s.siteId] : LETTERS[Math.min(9, s.year)];
+  return { title: `${h.year} was ${/^[aeiou]/.test(h.word) ? 'an' : 'a'} ${h.word} year`, cls: 'wide', x: false, body: `${strip(h)}
+  ${s.road?.sent ? `<p class="warn">The purse was empty, so Birgitta sent ${kr(s.road.sent)}. Inside the envelope there is also a list of things she thinks you should have done.</p>` : ''}${s.rescued ? `<p class="warn">The winter bills were bigger than the wallet.${s.rescued.loan ? ` The village bank lent you ${kr(R.money.loan)}, and expects ${kr(R.money.loanBack)} back.` : ''}${s.rescued.sold ? ` Evert next door bought ${s.rescued.sold === 1 ? 'a block' : s.rescued.sold + ' blocks'} from you for ${kr(R.money.evert)}${s.rescued.sold === 1 ? '. It' : ' each. They'} will be yellow by May.` : ''}${s.rescued.forgiven ? ` The last ${kr(s.rescued.forgiven)} you owed, the village decided to forget.` : ''}</p>` : ''}
+  <div class="two"><div><h4>What happened</h4><ul class="rows plainrows">${h.log.length ? h.log.slice(0, 7).map(x => `<li>${esc(x)}</li>`).join('') : '<li>Remarkably little. Enjoy it.</li>'}${h.left ? `<li>${h.left} ${h.left === 1 ? 'block was' : 'blocks were'} left to the birds.</li>` : ''}</ul></div>
+  <div>${moved.length ? `<h4>Moved in</h4><ul class="moved">${moved.map(k => `<li>${critter(k)}<div><b>${CRITTERS[k].name}</b><p>${CRITTERS[k].perk} ${CRITTERS[k].fact}</p></div></li>`).join('')}</ul>` : `<h4>Living soil ${Math.round(s.soil)}</h4><p>${s.soil < 40 ? 'Nobody new has moved in. Flowers or clover between the rows, compost, and no sulphur would help.' : 'The ground smells of mushrooms after rain. That is the good stuff.'}</p>`}</div></div>
+  <div class="bubble">${portrait(guide(), 'happy')}<div>${l.map(x => `<p>${esc(x)}</p>`).join('')}</div></div><div class="row">${btn('Down to the cellar', 'almgo', undefined, { cls: 'big', ic: 'bottle' })}</div>` };
+};
+A.almgo = () => { X.U.modal = null; X.U.view = X.s.lots.some(l => !l.done && l.left > 4) ? 'cellar' : 'field'; scrollTo(0, 0); };
+
+// ---------- blind tasting ----------
+A.blind = () => {
+  const s = X.s, r = stream(s.seed, 'blind', s.year), pool = r.shuffle(WINES), rounds = [];
+  for (const w of pool) { if (rounds.length === 3) break; if (rounds.some(q => q.w.type === w.type)) continue; const far = r.shuffle(WINES.filter(x => x !== w && Math.abs(x.c[1] - w.c[1]) + Math.abs(x.c[2] - w.c[2]) + Math.abs(x.c[3] - w.c[3]) + Math.abs(x.c[0] - w.c[0]) >= 3 && glassLike(x, w))).slice(0, 2); if (far.length === 2) rounds.push({ w, opts: r.shuffle([w, ...far]) }); }
+  s.blind = true; open('blind', { rounds, i: 0, right: 0 });
+};
+const FAMILY = { white: 'pale', sweet: 'pale', petnat: 'pale', sparkling: 'pale', orange: 'pale', rose: 'pink', red: 'red' }, glassLike = (a, b) => FAMILY[a.type] === FAMILY[b.type] || FAMILY[b.type] === 'pink';
+M.blind = m => {
+  const q = m.rounds[m.i];
+  if (!q) { return { title: `${m.right} of ${m.rounds.length} right`, x: false, body: `<div class="bubble">${portrait(guide(), m.right > 1 ? 'happy' : 'think')}<div><p>${['“You were drinking with your eyes. Everybody does at first.”', '“One. That is one more than my brother ever got.”', '“Two! Careful, people will start asking you about wine at parties.”', '“All three. I am hiding the labels better next year.”'][m.right]}</p></div></div><p>${m.right ? `+${m.right * 2} reputation.` : 'You learned something, which is worth more.'}</p><div class="row">${btn('Walk home in the snow', 'close', undefined, { cls: 'big' })}</div>` }; }
+  const w = q.w;
+  return { title: `Paper bag number ${m.i + 1}`, x: false, body: `<div class="two bl">${glass(GLASS[w.type], { fizz: w.type === 'sparkling' || w.type === 'petnat' })}<div>${clockRow(w.c)}<p>You smell ${w.tags.slice(0, 4).map(tag).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${w.alc} per cent.</p></div></div>
+  ${m.ans === undefined ? `<h4>Which one is it?</h4><div class="col">${q.opts.map((o, i) => btn(`${esc(o.name)}`, 'guess', i, { sub: `${TYPES[o.type]}, ${esc(o.from)}. ${o.price} kr` })).join('')}</div>` : `<p class="${q.opts[m.ans] === w ? 'new' : 'warn'}">${q.opts[m.ans] === w ? 'Right!' : `No, that one has body ${q.opts[m.ans].c[1]}, acidity ${q.opts[m.ans].c[2]} and grip ${q.opts[m.ans].c[3]}.`} It is ${esc(w.name)} from ${esc(w.maker)}, ${esc(w.from)}.</p><p class="fact">${esc(w.note)} <a href="${urlOf(w)}" target="_blank" rel="noopener">Look it up</a></p><div class="row">${btn(m.i < m.rounds.length - 1 ? 'Next bag' : 'Take off the bags', 'nextbag', undefined, { cls: 'big' })}</div>`}` };
+};
+A.guess = i => { const m = X.U.modal, q = m.rounds[m.i]; m.ans = +i; if (q.opts[+i] === q.w) { m.right++; sfx('good'); } else sfx('bad'); };
+A.nextbag = () => { const m = X.U.modal; m.i++; m.ans = undefined; if (!m.rounds[m.i]) { fame(X.s, m.right * 2); sfx(m.right > 1 ? 'win' : 'pop'); } else sfx('cork'); };
+
+// ---------- the seventh vintage ----------
+M.finale = () => {
+  const s = X.s, f = Flow.finale(s), top = [...s.cuvees].sort((a, b) => b.score - a.score)[0], st = SITES.find(x => x.id === s.siteId);
+  return { title: f.rank[0], cls: 'wide', x: false, body: `<div class="two"><div class="pf2">${top ? bottleArt({ type: top.type, colour: wineColour(top.p), label: top.label, name: top.name, year: top.year, grape: top.grapes[0][0] }) : portrait(guide(), 'happy')}</div><div><p class="score big"><b>${f.total}</b> of 100</p><p>${f.rank[1]}</p><div class="meters">${Object.entries(f.parts).map(([k, v], i) => meter(k, v, { col: ['#e0507a', '#4fa648', '#e8b22c', '#8c5aa8'][i], text: v })).join('')}</div><p>${top ? `Your best bottle was ${esc(f.best)}, at ${f.bestScore} points.` : ''} ${f.pets === 1 ? 'One kind of animal lives' : `${f.pets} kinds of animals live`} here now, and ${Object.keys(s.wishes).length} of ${first()}'s postcards are on the fridge.</p></div></div>
+  <p class="fine">Wine is your best bottle of each vintage, averaged. Land is living soil and its animals. Purse is money after debt. Friends is every heart you earned.</p><p class="code">Plot: ${st.name}. Weather code: <b>${esc(s.seed)}</b></p><p class="fine">Give the plot and the code to a friend, and they get exactly your seven years of weather.</p><claude-share></claude-share><div class="row">${btn('Keep the lease and carry on', 'keepon', undefined, { cls: 'big' })}${btn('Start somewhere new', 'pick')}${btn('Not yet, back to the cellar', 'close')}</div>` };
+};
+A.keepon = () => { X.s.finished = true; X.U.modal = null; X.U.view = 'field'; sfx('win'); say('The lease is yours for as long as your knees hold.'); };

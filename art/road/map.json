@@ -1,0 +1,24 @@
+{
+  "file": "map.webp",
+  "width": 1500,
+  "height": 1200,
+  "projection": {
+    "name": "Lambert conformal conic on a sphere",
+    "parallels": [43, 55],
+    "centre": { "lon": 7.5, "lat": 48.7, "x": 758, "y": 600 },
+    "pixelsPerKm": 0.594,
+    "n": 0.7561002293808171,
+    "F": 1.8156331919513522,
+    "rho0": 0.8681361296499501,
+    "k": 3784.374,
+    "formula": "p = lat*PI/180; r = F / Math.tan(PI/4 + p/2)**n; a = n*(lon - 7.5)*PI/180; x = 758 + k*r*Math.sin(a); y = 600 - k*(rho0 - r*Math.cos(a))"
+  },
+  "stops": {
+    "skane": { "name": "Skåne", "lon": 13.64, "lat": 55.62, "x": 987, "y": 135.2 },
+    "morava": { "name": "Mikulov", "lon": 16.6378, "lat": 48.8056, "x": 1152.4, "y": 569.3 },
+    "brda": { "name": "Dobrovo (Brda)", "lon": 13.5264, "lat": 45.9964, "x": 1033.1, "y": 766.7 },
+    "langhe": { "name": "Alba", "lon": 8.0357, "lat": 44.7009, "x": 783.1, "y": 862.9 },
+    "penedes": { "name": "Vilafranca del Penedès", "lon": 1.699, "lat": 41.3466, "x": 469.7, "y": 1073.5 },
+    "alsace": { "name": "Colmar", "lon": 7.3585, "lat": 48.0794, "x": 751.8, "y": 640.8 }
+  }
+}
