@@ -159,7 +159,7 @@ export const TERMS = {
     nerd: 'In a 1978 experiment nothing they tried made people salivate as much as tartaric acid. Wine made them salivate less than water with the same acid in it.', src: [['Am. J. of Enology and Viticulture', 'https://www.ajevonline.org/content/29/2/87']] },
   grip: { t: 'Grip', g: 'glass', say: 'What dries your gums. Tannin from skins, pips and wood. Swedes call it strävhet.',
     game: () => 'Only wines that have lain on their skins have much. A red wants about as much grip as body. A pale wine wants almost none.',
-    nerd: 'Tannins grab the proteins that make saliva slippery. One review puts white wine at 10 to 50 mg of tannin a litre and red near 590. Cold makes it harsher.', src: [['Molecules, 2011', 'https://www.mdpi.com/1420-3049/16/3/2348'], ['Molecules, 2024', 'https://www.mdpi.com/1420-3049/29/21/5074']] },
+    nerd: 'Tannins grab the proteins that make saliva slippery. One review puts white wine at 10 to 50 mg of tannin a litre and red at about 590.', src: [['Molecules, 2011', 'https://www.mdpi.com/1420-3049/16/3/2348'], ['Molecules, 2024', 'https://www.mdpi.com/1420-3049/29/21/5074']] },
   blend: { t: 'Blending', g: 'glass', say: 'One wine’s holes filled with another wine’s bumps.',
     game: () => 'Two different wines give 7 points more depth, three give 11, and after that it gets crowded. A splash under 12 % counts only a little.',
     nerd: 'An EU label may name a single grape, or a single year, if at least 85 % of the wine comes from it. If it names several grapes, they must add up to all of it.', src: [[EU + ', regulation 2019/33', 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019R0033']] },
@@ -191,4 +191,7 @@ export const TERMS = {
     game: () => `It opens doors and raises prices by up to a quarter. A gain of 6 is worth 6 to a nobody and about ${(6 * (1 - 60 / R.repCap)).toFixed(0)} when you are at 60.` },
   price: { t: 'What a wine is worth', g: 'trade', say: 'Better wine pays better, and the last few points pay best.',
     game: () => `To a grower with a middling name, 65 points is worth about ${R.price[3][1]} kr a bottle, 75 about ${R.price[4][1]}, 85 about ${R.price[5][1]} and 92 about ${R.price[6][1]}.` },
+  purse: { t: 'What they would pay', g: 'trade', say: 'A buyer has a number in mind before you sit down, and it moves while you talk.',
+    game: () => 'Up to the dark wine they say yes at once. Up to the end of the pale wine you can talk them into it. The line shows where you started, so everything past it is your own work. The dotted line is what a wine like this usually goes for.',
+    nerd: 'People enjoy a wine more when they are told that it is dear. In a brain scanner, the same wine gave a stronger response in the part that registers pleasure when the price was said to be higher.', src: [['Plassmann and others, PNAS 2008', 'https://www.pnas.org/doi/10.1073/pnas.0706929105']] },
 };

@@ -4,7 +4,7 @@
 // tools/pack.mjs makes the packs from the single pictures in pics/.
 const got = new Map(), asked = new Map(); let lost = () => {};
 const file = pack => `art/pack/${pack}.json`, wait = ms => new Promise(r => setTimeout(r, ms));
-const blobOf = uri => { const c = atob(uri.slice(uri.indexOf(',') + 1)), a = new Uint8Array(c.length); for (let i = 0; i < a.length; i++) a[i] = c.charCodeAt(i); return new Blob([a], { type: 'image/webp' }); };
+const blobOf = uri => { const c = atob(uri.slice(uri.indexOf(',') + 1)), a = new Uint8Array(c.length); for (let i = 0; i < a.length; i++) a[i] = c.charCodeAt(i); return new Blob([a], { type: uri.slice(5, uri.indexOf(';')) }); };
 const read = async pack => { const r = await fetch(file(pack)); if (!r.ok) throw new Error(`${pack} ${r.status}`); return r.json(); };
 
 // ask for a pack; the promise holds true when its pictures are ready

@@ -89,7 +89,7 @@ export const HAPPENINGS_EU = {
   },
   osmica: {
     land: 'si', title: 'Follow the ivy', weeks: [20, 22], when: () => true,
-    text: 'Nives has hung an ivy bunch over the gate. For eight days her farm is a tavern. There are 140 people in the yard and one tap. She sees you before you can hide.',
+    text: 'Nives is on a ladder, hanging ivy over the neighbour’s gate. For ten days the farm next door is a tavern. There are 140 people in the yard and one tap. She sees you before you can hide.',
     fact: 'An osmica may sell only what the farm makes itself. The right goes back to a decree of 1784 that allowed eight tax-free days, and eight is osem.',
     choices: () => [
       { id: 'pour', label: 'Tie on an apron', hands: 1, tip: '1 hand. Nives likes you one heart more, and +2 reputation.' },
@@ -97,7 +97,7 @@ export const HAPPENINGS_EU = {
       { id: 'sit', label: 'Sit down and order', tip: 'You are a guest. There are beans, ham, and an accordion.' },
     ],
     run: (s, c) => {
-      if (c === 'pour') { warm(s, 'nives', 1); fame(s, 2); note(s, 'osmica', 'Eight days under the ivy.', 'The grapes had to wait a day because I was pouring teran at an osmica. Nobody there thought that was a strange excuse.', { romance: 3, humour: 2 }); return 'You learn to carry nine glasses. You learn to drop nine glasses. By midnight you are allowed behind the counter without asking. +2 reputation.'; }
+      if (c === 'pour') { warm(s, 'nives', 1); fame(s, 2); note(s, 'osmica', 'Ten days under the ivy.', 'The grapes had to wait a day because I was pouring teran at an osmica. Nobody there thought that was a strange excuse.', { romance: 3, humour: 2 }); return 'You learn to carry nine glasses. You learn to drop nine glasses. By midnight you are allowed to pour without asking. +2 reputation.'; }
       if (c === 'eggs') { warm(s, 'nives', 0.5); return 'A child comes back with the empty trays, a jar of beans and an order to turn up next time.'; }
       return 'Beans with oil and onion, bread, a jug. A man you have never met tells you the whole of 1974.';
     },

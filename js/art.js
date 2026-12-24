@@ -44,7 +44,8 @@ const MOODS = ['calm', 'happy', 'think', 'sour'];
 export const fetchFolk = async id => { if (gone.has(id) || kept.has(id) || !await fetchPack(`${id}_w`)) return; kept.set(id, await Promise.all(MOODS.map(async m => { const i = new Image(); i.src = await picUrl(`${id}_w`, m); i.decode?.().catch(() => {}); return i; }))); };
 export const lostFolk = pack => { const id = /^(\w+)_[fw]$/.exec(pack)?.[1]; if (!id || gone.has(id)) return false; gone.add(id); return true; };
 export const portrait = (b, mood = 'calm') => (b.id && !gone.has(b.id) ? `<img class="portrait" ${pic(`${b.id}_f`, mood, 480, 576)} alt="${b.name}" decoding="async">` : drawnFace(b, mood));
-export const room = (b, mood = 'calm', before = mood) => (gone.has(b.id) ? `<div class="room old">${drawnFace(b, mood)}</div>` : `<div class="room" ${backPic(`${b.id}_w`, before)}><img ${pic(`${b.id}_w`, mood, 1200, 800)} alt="${b.name} at ${b.place || 'home'}" decoding="sync"${before === mood ? '' : ' class="turn"'}></div>`);
+// at: the painting to hang behind them, when they are met somewhere else than at home
+export const room = (b, mood = 'calm', before = mood, at = b.id, id = gone.has(at) ? b.id : at) => (gone.has(id) ? `<div class="room old">${drawnFace(b, mood)}</div>` : `<div class="room" ${backPic(`${id}_w`, before)}><img ${pic(`${id}_w`, mood, 1200, 800)} alt="${b.name} at ${b.place || 'home'}" decoding="sync"${before === mood ? '' : ' class="turn"'}></div>`);
 const drawnFace = (b, mood = 'calm') => art(`pic|${JSON.stringify(b.look)}|${mood}`, [20, 2, 160, 204], 2.6, 'portrait', b.name, (g, o) => paintPortrait(g, portraitLines(b, mood), b.look, { shut: o.shut, garland: !!b.place }));
 function portraitLines(b, mood) {
   const k = b.look, o = O, sk = k.skin, sh = mixHex(sk, '#a0503a', 0.28), hr = k.hair;
@@ -134,6 +135,7 @@ const I = {
   bottle: p('M10,2.6 h4 v5 c0,2 2.6,2.6 2.6,5.6 v7 a1.2,1.2 0 0 1 -1.2,1.2 h-6.8 a1.2,1.2 0 0 1 -1.2,-1.2 v-7 c0,-3 2.6,-3.6 2.6,-5.6Z', 'currentColor'),
   check: `<path d="M5,12.6 L10,17.6 L19.4,6.8" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   post: p('M3,6 h18 v12.4 h-18Z', 'currentColor') + `<path d="M4,7 l8,6.4 8,-6.4" stroke="var(--hole,#fff)" stroke-width="1.8" fill="none"/>`,
+  pin: p('M12,21.6 C7,15.4 5,12.4 5,9.2 a7,7 0 0 1 14,0 C19,12.4 17,15.4 12,21.6Z', 'currentColor') + c(12, 9.2, 2.6, 'var(--hole,#fff)'),
   paw: c(12, 15.6, 4.6, 'currentColor') + c(5.6, 11, 2.2, 'currentColor') + c(9.6, 6.6, 2.3, 'currentColor') + c(14.4, 6.6, 2.3, 'currentColor') + c(18.4, 11, 2.2, 'currentColor'),
 };
 export const icon = (id, cls = '') => svg('0 0 24 24', I[id] || I.star, 'ic ' + cls);

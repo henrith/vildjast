@@ -88,7 +88,7 @@ V.time = () => {
 
 let timer = null; const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const halt = () => { clearInterval(timer); timer = null; X.U.run = false; };
-function tick() { const s = X.s, r = Ch.week(s); sfx('week'); const x = s.weather[s.week]; if (x?.hail) sfx('frost'); if (r === 'pending') { halt(); sfx(s.pending.type === 'frost' ? 'frost' : 'page'); resumeModals(); } return r; }
+function tick() { const s = X.s, r = Ch.week(s); sfx('week'); const x = s.weather[s.week]; if (x?.hail) sfx('hail'); else if (x?.sky === 'pouring' && x.temp > 14) sfx('thunder'); if (r === 'pending') { halt(); sfx(s.pending.type === 'frost' ? 'frost' : 'page'); resumeModals(); } return r; }
 const goOn = every => { X.U.run = true; X.U.sel = -1; const step = () => { if (!X.U.run || X.s?.phase !== 'season' || X.U.modal) return halt(); const r = tick(); if (r && (r !== 'week' || every())) { halt(); if (r === 'chapter') { Ch.openChapter(X.s); sfx('good'); if (X.s.jobs.ch < 4 && innerWidth < 1060) scrollTo({ top: 0 }); } } render(); save(); }; step(); if (X.U.run) timer = setInterval(step, calm() ? 60 : 430); };
 X.tidy = Ch.openChapter;
 // frost and visitors stop the clock; when they are dealt with it starts again by itself

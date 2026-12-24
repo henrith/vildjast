@@ -1,8 +1,8 @@
-// What a place sounds like. Every tune was written here (see lab/sound), played on sampled instruments and pressed to a small file.
+// What a place sounds like: a real recording with the room around it. Who played it is in sound/CREDITS.md, and which file is which in lab/sound/real.json.
 // From the pavement you hear only the thump of it. When you pour, the door is open.
 import { bus, getMode, setMode, setQuiet, sfx } from './audio.js';
-const LEN = {}, PAD = .15; // each file has a little of its own end before the start, so the loop is seamless
-export const PLAYING = {};
+import { LEN, PLAYING, PAD } from './sounds.js';
+export { PLAYING };
 const DOOR = { shut: [420, .95], open: [17000, 1], soft: [2600, .5] }, made = new Map();
 let on = true, now = null, want = ''; try { on = localStorage.getItem('vildjast.vibe') !== '0'; } catch { /* fine */ }
 export const playing = () => on && getMode() > 0;
@@ -23,8 +23,8 @@ function leave() { const o = now; now = null; setQuiet(false); const c = o?.s &&
 // The band is listening too. Say something wrong and the tape sags, sell a case and it speeds up
 export function react(mood) {
   const c = now?.s && playing() && bus()?.ctx; if (!c) return; const t = c.currentTime, p = now.s.playbackRate; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t);
-  if (mood === 'sour') { p.linearRampToValueAtTime(.5, t + .45); p.setValueAtTime(.5, t + .8); p.linearRampToValueAtTime(1, t + 1.5); }
-  else if (mood === 'sold') { sfx(now.id === 'noor' ? 'clapone' : 'cheer'); p.linearRampToValueAtTime(1.1, t + .6); p.setValueAtTime(1.1, t + 5); p.linearRampToValueAtTime(1, t + 6); }
+  if (mood === 'sour') { p.linearRampToValueAtTime(.72, t + .4); p.setValueAtTime(.72, t + .6); p.linearRampToValueAtTime(1, t + 1.3); }
+  else if (mood === 'sold') { sfx(now.id === 'noor' ? 'clapone' : 'cheer'); p.linearRampToValueAtTime(1.05, t + .6); p.setValueAtTime(1.05, t + 5); p.linearRampToValueAtTime(1, t + 6); }
   else p.linearRampToValueAtTime(1, t + .3);
 }
 export const state = () => (now?.s ? { id: now.id, door: now.door, hz: now.f.frequency.value, v: now.g.gain.value, rate: now.s.playbackRate.value } : now ? { id: now.id, loading: true } : null);

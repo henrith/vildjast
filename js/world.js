@@ -135,7 +135,7 @@ export const GRAPES = {
     fresh: ['greenpepper', 'blackcurrant', 'herbs'], ripeT: ['blackcurrant', 'cocoa', 'pepper'], over: ['blackberry', 'liquorice', 'jam'],
     line: 'Dark, firm, and tastes of green pepper until it forgives you.',
     born: 'Freiburg, 1982. Cabernet Sauvignon × Solaris, bred by Norbert Becker.',
-    fact: 'The green pepper smell is a molecule called a methoxypyrazine. Sun on the bunches breaks it down.',
+    fact: 'The green pepper smell is a molecule called a methoxypyrazine. Sun on the young bunches keeps it from building up.',
     trait: 'moustache',
   },
   pinot: {

@@ -5,7 +5,7 @@ import * as Sim from './sim.js';
 import { esc, icon, critter, paintArt, flutes } from './art.js';
 import { layout, hillside, overlay, petsIn, tomteSpot } from './scene.js';
 import { Stage } from './stage.js';
-import { sfx, setMode, getMode, setMood } from './audio.js';
+import { sfx, setMode, getMode, setMood, setWet } from './audio.js';
 import { place } from './vibes.js';
 import { info, settleInfo, listenInfo } from './info.js';
 
@@ -45,11 +45,13 @@ export function render() {
     document.getElementById('scene').hidden = !field; document.getElementById('dock').hidden = !field; document.getElementById('page').hidden = field;
     if (field) { drawScene(); put('banner', V.banner()); put('dock', V.dock()); put('page', ''); } else put('page', `<div class="page ${view}">${V[view]()}</div>`);
     put('bar', field && s.phase === 'season' && !wide() ? V.time() : '');
-    setMood(s.phase !== 'season' ? 'winter' : s.week < 9 ? 'spring' : s.week < 20 ? 'summer' : 'autumn');
+    setMood(s.phase !== 'season' ? 'winter' : s.week < 9 ? 'spring' : s.week < 20 ? 'summer' : 'autumn'); setWet(s.phase === 'season' && field ? { pouring: 1, hail: 1, rain: .4 }[s.weather[s.week]?.sky] || 0 : 0);
   } else { document.body.dataset.view = shell; put('solo', V[shell]()); }
-  drawModal(); mount(); X.play?.(); const m = X.U.modal; place(...(!m || X.U.screen !== 'play' ? [null] : m.type === 'choose' ? [m.id, m.t ? 'open' : 'shut'] : m.type === 'talk' ? [m.t.id] : m.type === 'letter' && !m.plain ? ['birgitta', 'soft'] : m.type === 'panel' ? ['panel', m.step ? 'open' : 'soft'] : m.type === 'gate' ? ['farm', 'soft'] : m.type === 'game' && m.tune ? [m.tune, m.loud || 'soft'] : [null]));
+  drawModal(); X.keep?.(); mount(); X.play?.(); const m = X.U.modal; place(...(!m || X.U.screen !== 'play' ? [null] : m.type === 'choose' ? [m.id, m.t ? 'open' : 'shut'] : m.type === 'talk' ? [m.t.id] : m.type === 'letter' && !m.plain ? ['birgitta', 'soft'] : m.type === 'panel' ? ['panel', m.step ? 'open' : 'soft'] : m.type === 'gate' ? ['farm', 'soft'] : m.type === 'game' && m.tune ? [m.tune, m.loud || 'soft'] : [null]));
   const t = document.getElementById('toast'); if (U.toast !== last.toast) { last.toast = U.toast; t.innerHTML = U.toast ? `${U.toast.ic ? critter(U.toast.ic) : ''}<p>${esc(U.toast.text)}</p>` : ''; paintArt(t); t.className = U.toast ? 'show' : ''; }
   if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
+  // a dialog keeps the keyboard, also when the button you pressed is gone
+  if (X.U.modal && !document.getElementById('modal').contains(document.activeElement)) document.getElementById('sheet')?.focus({ preventScroll: true });
   settleInfo();
 }
 // The painted picture needs WebGL2 and one library from a public server. Without them the first, flat picture still works.
@@ -80,7 +82,7 @@ function header() {
   const st = (ic, v, label, id = '') => `<li id="${id}"><button type="button" class="stat" ${attr('stat', label)} id="st-${ic}" aria-label="${label}: ${String(v).replace(/<[^>]+>/g, '')}">${icon(ic)}<b>${v}</b></button></li>`;
   return `<div class="who"><b>${esc(s.name)}</b><span>${d} ${s.phase === 'winter' ? `before ${Sim.calendar(s)}` : Sim.calendar(s)}${s.road ? `. Stop ${s.road.stop + 1} of 6` : s.year <= R.years ? `, year ${s.year} of ${R.years}` : ''}</span></div>
   <ul class="stats">${st('coin', kr(s.money), 'Money')}${season ? st('hand', s.hands, 'Hands') : ''}${s.phase === 'winter' && s.year > 1 ? st('sun', s.saleDays, 'Selling days') : ''}${st('soil', Math.round(s.soil), 'Living soil')}${st('star', Math.round(s.rep), 'Reputation')}</ul>
-  <div class="tools">${btn('', 'saves', undefined, { ic: 'save', cls: 'round', id: 'sv' }).replace('<button', '<button aria-label="Saved game and save code"')}${btn('', 'sound', undefined, { ic: ['mute', 'sound', 'note'][getMode()], cls: 'round', id: 'snd' }).replace('<button', `<button aria-label="${['Sound is off', 'Sound effects on', 'Effects and music on'][getMode()]}"`)}${btn('', 'book', undefined, { ic: X.U.view === 'book' ? 'close' : 'book', cls: 'round', id: 'bk' }).replace('<button', `<button aria-label="${X.U.view === 'book' ? 'Close the field book' : 'Field book'}"`)}</div>`;
+  <div class="tools">${btn('', 'saves', undefined, { ic: 'save', cls: 'round', id: 'sv' }).replace('<button', '<button aria-label="Saved game and save code"')}${btn('', 'sound', undefined, { ic: ['mute', 'sound', 'note'][getMode()], cls: 'round', id: 'snd' }).replace('<button', `<button aria-label="${['Sound is off', 'Sound is on', 'Sound is on, and the birds outside'][getMode()]}"`)}${btn('', 'book', undefined, { ic: X.U.view === 'book' ? 'close' : 'book', cls: 'round', id: 'bk' }).replace('<button', `<button aria-label="${X.U.view === 'book' ? 'Close the field book' : 'Field book'}"`)}</div>`;
 }
 function nav() {
   const { s, U } = X, lots = s.lots.filter(l => !l.done).length, stock = s.cuvees.reduce((a, w) => a + w.bottles, 0);
@@ -93,13 +95,15 @@ export function open(type, data = {}) { X.U.modal = { type, ...data }; X.U.fresh
 export function close() { X.U.modal = null; render(); }
 let lastFocus = null;
 function drawModal() {
-  const m = X.U.modal, w = document.getElementById('modal');
+  const m = X.U.modal, w = document.getElementById('modal'); document.getElementById('app').inert = !!m;
   if (!m) { if (!w.hidden) { w.hidden = true; w.innerHTML = ''; delete last.sheet; document.body.classList.remove('locked'); document.getElementById(lastFocus)?.focus({ preventScroll: true }); } return; }
   const v = M[m.type](m);
   if (w.hidden) { lastFocus = document.activeElement?.id; w.hidden = false; document.body.classList.add('locked'); }
   if (X.U.fresh || !document.getElementById('sheet')) { w.innerHTML = '<div id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>'; delete last.sheet; }
   const sh = document.getElementById('sheet'); sh.className = 'sheet ' + (v.cls || ''); sh.setAttribute('aria-label', v.say || v.title || 'Dialog');
+  const y0 = X.U.fresh ? 0 : sh.querySelector('.say2')?.scrollTop || 0;
   put('sheet', `${v.art ? `<div class="art">${v.art}</div>` : ''}${v.x === false ? '' : btn('', 'close', undefined, { ic: 'close', cls: 'round x', id: 'mclose' }).replace('<button', '<button aria-label="Close"')}<div class="in">${v.title ? `<h2>${v.title}</h2>` : ''}${v.body}</div>`);
+  const box = y0 && sh.querySelector('.say2'); if (box) box.scrollTop = y0; // on a wide page the words scroll by themselves, and a redraw must not move them
   if (X.U.fresh) { X.U.fresh = false; sh.focus({ preventScroll: true }); }
 }
 let tt;
@@ -120,13 +124,16 @@ export function load(k = 'farm') { try { return JSON.parse(localStorage.getItem(
 export function adopt(d) { if (d?.s?.v === 1) { X.s = d.s; return true; } return false; }
 
 // ---------- input ----------
-export function act(name, v, el) { if (el?.getAttribute('aria-disabled') === 'true') { sfx('tap'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); return; } if (!A[name]) return; A[name](v, el); render(); save(); }
+export function act(name, v, el) { if (el?.getAttribute('aria-disabled') === 'true') { sfx('tap'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); return; } if (!A[name]) return; A[name](v, el); if (X.s?.talk && !X.U.modal) delete X.s.talk; render(); save(); }
+// the page is redrawn between the two halves of a double click, and the second half must not answer the next question
+const ONCE = new Set(['visit', 'pour', 'more', 'line', 'skip', 'offer', 'accept', 'move', 'leave', 'bye', 'usual']); let lastOnce = -1e9;
 export function listen() {
   listenInfo();
-  document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (el) { act(el.dataset.a, el.dataset.v, el); return; } if (ev.target.id === 'modal' && document.getElementById('mclose')) act('close'); });
+  document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (el) { if (ev.isTrusted && ONCE.has(el.dataset.a) && el.getAttribute('aria-disabled') !== 'true') { const n = performance.now(); if (n - lastOnce < 450) return; lastOnce = n; } act(el.dataset.a, el.dataset.v, el); return; } if (ev.target.id === 'modal' && document.getElementById('mclose')) act('close'); });
   document.addEventListener('keydown', ev => {
     const el = ev.target;
     if ((ev.key === 'Enter' || ev.key === ' ') && el.getAttribute?.('role') === 'button' && el.dataset.a) { ev.preventDefault(); act(el.dataset.a, el.dataset.v, el); }
+    if (ev.key === 'Enter' && el.dataset?.go && (ev.metaKey || ev.ctrlKey || el.tagName === 'INPUT') && !ev.isComposing) { ev.preventDefault(); act(el.dataset.go, undefined, el); }
     if (ev.key === 'Escape' && X.U.modal && document.getElementById('mclose')) act('close');
     if (ev.key === 'Tab' && X.U.modal) { const f = [...document.querySelectorAll('#sheet button:not([hidden]),#sheet input,#sheet a,#sheet textarea')]; if (!f.length) return; if (ev.shiftKey && (el === f[0] || el.id === 'sheet')) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && el === f[f.length - 1]) { ev.preventDefault(); f[0].focus(); } }
   });
@@ -136,7 +143,7 @@ export function listen() {
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
 }
 Object.assign(A, {
-  close: () => { X.U.modal = null; }, go: v => { sfx('page'); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
+  close: () => { if (X.U.modal?.type === 'word') A.wordback(); else X.U.modal = null; }, go: v => { sfx('page'); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
   sound: () => { setMode((getMode() + 1) % 3); sfx('tap'); try { localStorage.setItem('vildjast.sound', getMode()); } catch { /* fine */ } last.top = ''; },
   stat: v => say({ Money: X.s.road ? 'What is in the glove compartment. Parcels, petrol and people cost more the further you get.' : `Next winter costs ${kr(R.money.yearly + R.money.perBlock * X.s.blocks.filter(b => b.grape).length)}: lease, insurance and upkeep of your vines.${X.s.loan ? ` You owe the bank ${kr(X.s.loan)}.` : ''}`, Hands: X.s.jobs?.ch > 3 ? `Days of work you have left. In harvest you get ${R.hands.perWeek + (X.s.kit.apprentice ? R.hands.apprentice : 0)} a week and can save up to ${R.hands.cap}.` : `Days of extra work for this chapter. Unused ones carry over, up to ${R.chapter.carry}.`, 'Living soil': 'Worms, fungi and roots. It holds water, feeds wild yeast, adds depth to the wine and brings animals. Sulphur and bare earth wear it down.', Reputation: 'How far your name travels. It opens doors and raises prices.', 'Selling days': 'Every trip costs a day. People who come to you cost nothing.' }[v]),
 });

@@ -5,6 +5,7 @@ import { GRAPES, SITES, grapesOf } from './world.js';
 import * as Sim from './sim.js';
 import { bones, fairPrice } from './cellar.js';
 import { DISH, pair } from './pairing.js';
+import { reach } from './market.js';
 
 const main = (w, g) => w.grapes[0][0] === g && w.grapes[0][1] > 0.5, made = (w, k) => w.styles?.includes(k), NOBLE = ['rieslinga', 'pinotgris', 'gewurz'];
 export const START = 60000, PASS = [62, 68, 70, 72, 73, 74], PRICE = [0.85, 1.1, 1.5, 1.9, 2.4, 2.9], CASE = 6, BOOT = 12;
@@ -117,6 +118,11 @@ export function arrive(road, { money, rep, tech }) {
   Object.assign(s, { road, y0: road.y0, money, rep, tech, perk, soil: 44 + (perk.soil || 0), stories: {}, learn: { ...road.learn }, kit: { steel: 3, barrel: 1, amphora: st.id === 'brda' ? 2 : 1 } }); if (perk.nets) s.kit.nets = 1; if (st.id === 'langhe') s.kit.barrel = 2;
   const least = 5200 * PRICE[road.stop] * 2; if (s.money < least) { road.owed = (road.owed || 0) + 1; road.sent = Math.round(least * 1.3 - s.money); s.money += road.sent; } else road.sent = 0;
   s.critters.cat = Sim.calendar(s); s.blocks.forEach(b => { b.grape = null; b.sold = true; });
+  // whoever travels as much as you do remembers you, and what you talked about
+  for (const id in road.friends || {}) if (reach(s).includes(id)) s.buyers[id] = { left: null, bought: 0, visits: 0, ...JSON.parse(JSON.stringify(road.friends[id])), met: true, old: true };
+  // the years start over at every stop. A line nobody has quoted yet can still be quoted, one that has been said stays said
+  for (const id in s.buyers) { const q = s.buyers[id].quote; if (q && q.year < 1e9) q.year = 0; }
+  if (road.lines) s.lines = road.lines;
   const r = stream(road.seed, 'menu', st.id); road.menu = st.dishes.flatMap(d => (Array.isArray(d) ? r.shuffle(d).slice(0, 2) : [d])).slice(0, 3); return s;
 }
 export function settle(s, ids, { extras = [], prune = 'medium' } = {}) {
@@ -158,8 +164,9 @@ export const leftovers = (s, ids) => s.cuvees.filter(w => w.bottles > 0).reduce(
 export function moveOn(s, ids, keep) {
   const road = s.road, st = stopOf(s), rest = leftovers(s, ids), tech = [...new Set([...(s.tech || []), ...(st.learn ? [st.learn] : [])])];
   for (const id of ids) { const w = s.cuvees.find(x => x.id === id), c = strip(w, st.id); c.bottles = Math.min(BOOT, w.bottles); road.boot.push(c); }
-  road.learn = { ...s.learn }; if (keep) road.keeps.push(keep); road.y0 += s.year - 1; const done = road.stop === STOPS.length - 1, purse = { money: Math.max(0, s.money + rest.money), rep: Math.round(10 + s.rep * 0.45), tech };
+  road.learn = { ...s.learn }; road.lines = s.lines; if (keep) road.keeps.push(keep); road.y0 += s.year - 1; const done = road.stop === STOPS.length - 1, purse = { money: Math.max(0, s.money + rest.money), rep: Math.round(10 + s.rep * 0.45), tech };
   road.best = Math.max(road.best || 0, ...s.cuvees.map(w => w.first ?? w.score)); (road.met ??= {})[st.id] = Object.values(s.buyers).filter(b => b.bought > 0).length;
+  road.friends ??= {}; for (const id in s.buyers) { const x = s.buyers[id]; if (!x.met) continue; const { hearts, known, visits, scene, deep, ate, quiz, quote, best, loc } = x; road.friends[id] = { hearts, known, visits, scene, deep, ate, quiz, quote, best, loc }; }
   if (done) { road.phase = 'map'; road.from = road.stop; road.home = 1; s.money = purse.money; s.tech = tech; s.cuvees = []; s.perk = Object.assign({}, ...road.keeps.map(k => KEEPSAKES[k].p)); return s; }
   road.from = road.stop; road.stop++; road.phase = 'map'; return arrive(road, purse);
 }

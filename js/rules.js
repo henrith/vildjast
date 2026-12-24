@@ -69,7 +69,8 @@ export const R = {
   price: [[30, 24], [45, 44], [55, 62], [65, 84], [75, 114], [85, 160], [92, 212], [100, 290]],
 
   dregs: 9,             // litres: less than a case is not worth bottling, so it goes to the kitchen
-  sale: { days: 4, standing: 0.94, fullTrust: 24, visitCap: 1.5, reserve: 0.72, perInterest: 0.0056, counter: 0.93, insultAt: 1.2 },
+  // a price is what the wine is worth to them, times reserve + interest * perInterest
+  sale: { days: 4, standing: 0.94, phone: 24, fullTrust: 24, visitCap: 1.5, reserve: 0.74, perInterest: 0.0057, bulk: 0.06, blur: 0.26, room: 1.2, counter: 0.96, insultAt: 1.2 },
   farm: { litresEach: 3, bottlesEach: 4, minutes: 30 },
   tax: { perLitre: 29.58, smallShare: 0.5 }, // alcohol tax, halved for small independent producers
   soil: { mulch: 1.1, sheep: 2.5, compost: 3, fade: 125 },

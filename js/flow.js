@@ -3,7 +3,7 @@ import { R, clamp, round, curve, fame } from './rules.js';
 import { CRITTERS, GRAPES } from './world.js';
 import * as Sim from './sim.js';
 import { ageCuvees, twins, clearCellar } from './cellar.js';
-import { openMarket } from './market.js';
+import { openMarket, heard } from './market.js';
 import * as Road from './road.js';
 
 export function toSeason(s) { for (const l of s.lots) if (l.left < R.dregs) l.done = true; Sim.startSeason(s); }
@@ -47,6 +47,8 @@ export const WISHES = {
   friend:  { t: 'A chair with your name on it', d: 'Reach four hearts with any buyer.', ok: s => Object.values(s.buyers).some(b => b.hearts >= 4), money: 4000, rep: 3 },
   hands:   { t: 'Eight handshakes', d: 'Sell to eight different people.', ok: s => Object.values(s.buyers).filter(b => b.bought > 0).length >= 8, money: 6000, rep: 3 },
   price:   { t: 'Two hundred', d: 'Sell a wine for 200 kr a bottle or more.', ok: s => (s.stats.top || 0) >= 200 || Object.values(s.buyers).some(b => b.last?.price >= 200), money: 3000, rep: 3 },
+  tongue:  { t: 'A silver tongue', d: 'Talk a buyer up 30 kr a bottle, and sell at that price.', ok: s => (s.stats.talk || 0) >= 30, money: 3000, rep: 2 },
+  ears:    { t: 'Two ears, one mouth', d: 'Learn 30 true things from the people you pour for.', ok: s => heard(s).reduce((a, o) => a + o.facts.length, 0) >= 30, money: 3000, rep: 2 },
   ninety:  { t: 'The bottle I never made', d: 'Score 90. I got to 89 once. I still think about it.', ok: s => s.stats.best >= 90, money: 10000, rep: 6 },
 };
 export function checkWishes(s) {
