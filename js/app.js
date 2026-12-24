@@ -143,7 +143,7 @@ export function listen() {
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
 }
 Object.assign(A, {
-  close: () => { if (X.U.modal?.type === 'word') A.wordback(); else X.U.modal = null; }, go: v => { sfx('page'); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
+  close: () => { X.U.modal = null; }, go: v => { sfx('page'); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
   sound: () => { setMode((getMode() + 1) % 3); sfx('tap'); try { localStorage.setItem('vildjast.sound', getMode()); } catch { /* fine */ } last.top = ''; },
   stat: v => say({ Money: X.s.road ? 'What is in the glove compartment. Parcels, petrol and people cost more the further you get.' : `Next winter costs ${kr(R.money.yearly + R.money.perBlock * X.s.blocks.filter(b => b.grape).length)}: lease, insurance and upkeep of your vines.${X.s.loan ? ` You owe the bank ${kr(X.s.loan)}.` : ''}`, Hands: X.s.jobs?.ch > 3 ? `Days of work you have left. In harvest you get ${R.hands.perWeek + (X.s.kit.apprentice ? R.hands.apprentice : 0)} a week and can save up to ${R.hands.cap}.` : `Days of extra work for this chapter. Unused ones carry over, up to ${R.chapter.carry}.`, 'Living soil': 'Worms, fungi and roots. It holds water, feeds wild yeast, adds depth to the wine and brings animals. Sulphur and bare earth wear it down.', Reputation: 'How far your name travels. It opens doors and raises prices.', 'Selling days': 'Every trip costs a day. People who come to you cost nothing.' }[v]),
 });

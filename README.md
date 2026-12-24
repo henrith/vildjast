@@ -17,7 +17,7 @@ You learn real winemaking on the way. Small i's explain the words, with sources.
 
 - Made for an up-to-date browser on a computer or a phone, and tested in Chrome. The vineyard is painted live with WebGL 2. Without it you get a simpler picture.
 - The game saves itself in your browser. To move it to another device, use the save code (the bookmark at the top).
-- You sell by picking from written lines. When the host has a talk server running, buyers can also hear your own words, judged on how you talk to them and on what you know about wine. That needs an invitation word, because Claude plays the buyer and every line costs the host a little.
+- You sell by picking from written lines or by writing your own. Your own words go to Claude, an AI, which plays the buyer and judges how you talk to them and what you know about wine.
 - Music starts when you visit somebody. The speaker at the top turns it off.
 
 ## Run it on your own computer

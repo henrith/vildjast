@@ -1,0 +1,40 @@
+# Looks at the talk server once an hour. If somebody uses far more than a normal player, it opens an issue
+# and assigns it to the owner of the repository, and GitHub sends the owner an email. One issue for each alarm, never the same twice.
+# The limits are in server/lib/usage.js. The issues hold numbers only, because this repository is public.
+name: Free talk alarm
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      trial:
+        description: Send a trial alarm, to see that the email arrives
+        type: boolean
+        default: false
+permissions:
+  issues: write
+concurrency: free-talk-alarm
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      TALK: 'https://vildjast-talk.vercel.app/api/talk'
+      TRIAL: ${{ inputs.trial }}
+    steps:
+      - run: |
+          set -euo pipefail
+          # a server that does not answer spends nothing, so that is no reason to wake anybody
+          report=$(curl -fsS --max-time 20 --retry 3 --retry-all-errors "$TALK") || { echo '::warning::The talk server did not answer'; exit 0; }
+          jq . <<<"$report"
+          if [ "$TRIAL" = true ]; then report='{"alarms":[{"title":"Free talk: this is only a trial","text":"Nothing is wrong. This is what an alarm looks like."}]}'; fi
+          before=$(gh issue list --state all --limit 500 --json title,state --jq '[.[] | select(.title != "Free talk: this is only a trial") | .title]')
+          jq -c '.alarms[]' <<<"$report" | while read -r alarm; do
+            title=$(jq -r .title <<<"$alarm")
+            if jq -e --arg t "$title" 'index($t) != null' <<<"$before" >/dev/null; then echo "Already told: $title"; continue; fi
+            { jq -r .text <<<"$alarm"; printf '\nThe numbers right now: %s\n\nTo stop the talk at once, set `DAILY_LINES` to 0 in Vercel and deploy again. More in server/README.md.\n' "$TALK"; } > body.md
+            gh issue create --title "$title" --body-file body.md --assignee "$OWNER" </dev/null
+          done

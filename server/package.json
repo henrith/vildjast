@@ -4,7 +4,7 @@
   "private": true,
   "description": "Lets the buyers in Vildjäst vineyard hear what players write in their own words",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": { "test": "node test.mjs" },
-  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0", "@vercel/functions": "^4.0.8" }
 }

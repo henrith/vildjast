@@ -75,11 +75,10 @@ function notes(m) {
   return `<div class="peek"><p><b>${esc(w.name)} ${w.year}.</b> ${TYPES[w.type]}, ${w.alc.toFixed(1)} %. ${NUM.map((n, i) => `${i ? n : 'Sweetness'} ${Math.round(w.clocks[i])}`).join(', ')} of 12. Smells of ${w.tags.map(tag).join(', ')}. ${w.natural ? 'Natural.' : ''} Sulphites ${Math.round(w.so2)} mg/l.</p>${made(w).map(l => `<p>${esc(l)}</p>`).join('')}<p>${x.known.length ? `${first(b)}: ${x.known.map(k => b.wants[k].learn).join(' ')}` : `You do not know yet what ${first(b)} looks for.`}</p></div>`;
 }
 function ownBox(m) {
-  const st = Voice.state(); if (st === 'off') return ''; const f = first(B[m.t.id]);
-  if (st === 'ask') return `${m.err ? `<p class="warn" role="alert">${m.err}</p>` : ''}<p class="fine invite">Got an invitation word? Then you can answer ${f} in your own words. ${btn('Enter the word', 'word', undefined, { cls: 'soft' })}</p>`;
+  if (Voice.state() === 'off') return ''; const f = first(B[m.t.id]);
   return `<div class="mine${m.wait ? ' busy' : ''}"><label for="own"><b>Say it your way</b> ${m.t.beat ? '' : `<span>${f} listens for two things: how you talk to them, and what you know about wine. It can earn more than any line below.</span>`}</label>${m.err ? `<p class="warn" role="alert">${m.err}</p>` : ''}
   <textarea id="own" class="write" data-i="own" data-go="own" rows="3" maxlength="${LONGEST}" placeholder="${esc(HINT[m.t.cur.kind] || HINT.scene)}" ${m.wait ? 'readonly' : ''} aria-describedby="ownc"></textarea>
-  <div class="ownrow">${btn(m.notes ? 'Put the notes away' : 'Peek at your notes', 'notes', undefined, { cls: 'soft', ic: 'book', on: !!m.notes })}<span class="fine" id="ownc">${count(m.text)}</span>${btn(m.wait ? `${f} is thinking…` : 'Say it', 'own', undefined, { cls: 'big', off: m.wait ? ' ' : '' })}</div>${Voice.hosted() ? '<p class="fine">Claude, an AI, plays the buyer. What you write here is sent to Anthropic, who make Claude, so do not write anything private.</p>' : ''}${m.notes ? notes(m) : ''}</div><p class="or"><span>or borrow a line</span></p>`;
+  <div class="ownrow">${btn(m.notes ? 'Put the notes away' : 'Peek at your notes', 'notes', undefined, { cls: 'soft', ic: 'book', on: !!m.notes })}<span class="fine" id="ownc">${count(m.text)}</span>${btn(m.wait ? `${f} is thinking…` : 'Say it', 'own', undefined, { cls: 'big', off: m.wait ? ' ' : '' })}</div>${m.notes ? notes(m) : ''}</div><p class="or"><span>or borrow a line</span></p>`;
 }
 const HINT = { describe: 'What does it taste of, and why?', why: 'You made it. How did that happen?', pair: 'Would you? What does the food do to the wine?', story: 'What happened that year?', scene: 'Answer as yourself.' };
 const count = (x = '') => (x.length > LONGEST - 80 ? `${LONGEST - x.length} left` : '');
@@ -96,7 +95,7 @@ A.own = async () => {
   try {
     const v = await Voice.hear(moment(X.s, t, B[t.id], m.lines, text)); m.wait = false; if (X.U.modal !== m || t.cur !== cur) return;
     const r = Mk.ownWords(X.s, t, v, text); m.text = ''; m.notes = false; answered(m, `“${text}”`, r);
-  } catch (e) { m.wait = false; if (X.U.modal !== m) return; if (e?.code === 'word') Voice.setWord(''); m.err = TROUBLE[e?.code] || TROUBLE.down; m.from = m.span; sfx('bad');
+  } catch (e) { m.wait = false; if (X.U.modal !== m) return; m.err = TROUBLE[e?.code] || TROUBLE.down; m.from = m.span; sfx('bad');
     if (e?.code === 'not_granted') { Voice.setSample(null); if (Voice.state() === 'off') say('Then we keep to the written lines. They work just as well.'); }
     render(); save(); document.querySelector('.say2 .warn')?.scrollIntoView({ block: 'center' }); return; }
   render(); save();
@@ -155,11 +154,3 @@ const bottom = () => setTimeout(() => {
   const g = box.querySelector('.gauge'), lid = getComputedStyle(g).position === 'sticky' ? g.offsetHeight : 0, behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   if (innerWidth <= 760) sh.scrollTo({ top: 0, behavior }); else box.scrollTo({ top: Math.max(0, box.scrollTop + l.getBoundingClientRect().top - box.getBoundingClientRect().top - 12 - lid), behavior });
 }, 40);
-
-// ---------- the invitation word ----------
-A.word = () => { const back = X.U.modal; open('word', { back, text: Voice.word() }); };
-M.word = m => ({ title: 'An invitation word', body: `<p>With it, buyers can hear what you write in your own words. Claude plays the buyer and judges two things: how you talk to them, and what you know about wine.</p><label class="fld" for="wordin">Your word<input id="wordin" type="text" data-i="word" data-go="wordok" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(m.text)}"></label><p class="fine">It is kept in this browser and nowhere else. What you write to a buyer goes through the game’s own server to Claude. That server does not save it, but do not write anything private.</p>${m.note ? `<p class="${m.ok ? 'new' : 'warn'}" role="status">${m.note}</p>` : ''}<div class="row">${btn(m.busy ? 'Knocking…' : m.ok ? 'Good' : 'Try the word', m.ok ? 'wordback' : 'wordok', undefined, { cls: 'big', off: m.busy ? ' ' : '' })}${Voice.word() ? btn('Forget the word', 'wordoff', undefined, { cls: 'soft' }) : ''}${m.ok ? '' : btn('Not now', 'wordback', undefined, { cls: 'soft' })}</div>` });
-IN.word = v => { X.U.modal.text = v; X.U.modal.ok = false; };
-A.wordback = () => { const { back } = X.U.modal; X.U.modal = back || null; if (back) { back.from = back.span; back.err = ''; X.U.fresh = true; } };
-A.wordoff = () => { Voice.setWord(''); const m = X.U.modal; m.text = ''; m.ok = false; m.note = 'Forgotten.'; };
-A.wordok = async () => { const m = X.U.modal; if (m.busy) return; const w = (m.text || '').trim(); if (!w) { m.ok = false; m.note = 'Write the word first.'; return; } Voice.setWord(w); m.busy = true; m.note = ''; try { await Voice.check(); m.ok = true; m.note = 'That is the one. The door is open.'; } catch (e) { m.ok = false; m.note = e.code === 'word' ? 'Nobody here knows that word.' : TROUBLE[e.code] || TROUBLE.down; if (e.code === 'word') Voice.setWord(''); } m.busy = false; if (X.U.modal === m) render(); };

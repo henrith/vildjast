@@ -5,14 +5,13 @@ import { Voice } from './voice.js';
 import { lostFolk } from './art.js';
 import { whenLost } from './packs.js';
 
-// a link that ends in #word=… also works in a tab where the game is already open
-function invited() { if (Voice.fromLink()) Voice.check().then(() => say('You are invited. Buyers can now hear you in your own words.'), e => { if (e.code === 'word') { Voice.setWord(''); say('That invitation word did not work. Ask for a new link, or enter the word when you meet a buyer.'); } }); }
 function start(data) {
   try { const m = localStorage.getItem('vildjast.sound'); if (m !== null) setMode(+m); } catch { /* fine */ }
   if (data?.s && adopt(data)) { X.U.screen = X.s.road && X.s.road.phase !== 'farm' ? 'way' : 'play'; X.U.view = data.view || 'field'; }
   whenLost(pack => { if (lostFolk(pack)) render(); }); listen(); render(); if (X.s && X.U.screen === 'play') { resumeModals(); render(); }
   document.fonts?.ready?.then(render);
-  invited(); addEventListener('hashchange', invited); openStudio(); extras(); travel(data?.at || 0); if (window.claude) window.claude.use?.('downloads').then(d => { X.U.dl = d; }, () => {}); else X.U.dl = { save: webSave };
+  if (/[#&]word=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); // old invitation links
+  openStudio(); extras(); travel(data?.at || 0); if (window.claude) window.claude.use?.('downloads').then(d => { X.U.dl = d; }, () => {}); else X.U.dl = { save: webSave };
 }
 // On an ordinary web page the browser saves files by itself.
 async function webSave({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4e4); }

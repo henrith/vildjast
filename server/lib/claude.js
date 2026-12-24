@@ -1,7 +1,8 @@
 // One question to Claude, one checked answer back. Everything that can go wrong comes out as an error with a short code.
 import { SYSTEM, SCHEMA, question, verdict } from './judge.js';
+import { cost } from './usage.js';
 export const MODEL = 'claude-sonnet-5-6';
-const fail = (code, status) => Object.assign(new Error(code), { code, status });
+const fail = (code, status, paid = 0) => Object.assign(new Error(code), { code, status, paid });
 
 export const request = c => ({
   model: MODEL, max_tokens: 2000, // thinking counts towards this, and the answer itself is about 150
@@ -25,8 +26,8 @@ export const asker = (client, Errors) => async c => {
     if (e instanceof Errors.APIConnectionTimeoutError) throw fail('late', 504);
     throw fail('down', 502);
   }
-  if (r.stop_reason !== 'end_turn') throw fail(r.stop_reason === 'refusal' ? 'refused' : 'empty', 502);
+  const paid = cost(r.usage); if (r.stop_reason !== 'end_turn') throw fail(r.stop_reason === 'refusal' ? 'refused' : 'empty', 502, paid);
   const text = r.content.filter(b => b.type === 'text').at(-1)?.text; let v;
-  try { v = verdict(JSON.parse(text)); } catch { throw fail('empty', 502); }
-  return v;
+  try { v = verdict(JSON.parse(text)); } catch { throw fail('empty', 502, paid); }
+  return { said: v, paid };
 };

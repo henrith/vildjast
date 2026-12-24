@@ -1,36 +1,29 @@
-// Who listens when you use your own words. Inside claude.ai the page may ask Claude itself. On the open web it asks a small server that keeps
-// the key to itself and only lets in people with an invitation word. Without either of them the written lines are still there.
+// Who listens when you use your own words. Inside claude.ai the page may ask by itself. On the open web it asks a small server that keeps
+// the key to itself. Without either of them the written lines are still there.
 import { clean, inWords, verdict, LONGEST } from './judge.js';
 import { SERVER } from './talk_server.js';
 import { GRAPES, tag } from './world.js';
 import { STYLES, VESSELS } from './cellar.js';
 export { LONGEST };
-const KEEP = 'vildjast.word'; let sample = null, word = '', last = '';
-try { word = localStorage.getItem(KEEP) || ''; } catch { /* private mode */ }
+let sample = null;
 export const Voice = {
   setSample: f => { sample = f; },
-  // on: ready to listen. ask: it could be, with an invitation word. off: not on this page
-  state: () => (sample ? 'on' : !SERVER ? 'off' : word ? 'on' : 'ask'),
-  hosted: () => !sample && !!SERVER, word: () => word, trouble: () => last,
-  setWord: v => { word = String(v || '').trim().slice(0, 60); last = ''; try { if (word) localStorage.setItem(KEEP, word); else localStorage.removeItem(KEEP); } catch { /* only for this visit, then */ } },
-  // an invitation can come as a link that ends in #word=…  It is never sent along with the address, and it is wiped from it at once
-  fromLink: () => { const m = /[#&]word=([^&]+)/.exec(location.hash); if (!m || !SERVER) return false; try { Voice.setWord(decodeURIComponent(m[1])); } catch { return false; } history.replaceState(null, '', location.pathname + location.search); return true; },
-  check: () => call({ hello: true }),
+  state: () => (sample || SERVER ? 'on' : 'off'),
   hear: async c => { const q = clean(c); if (!q.text) throw trouble('empty'); return verdict(sample ? await Promise.race([sample(inWords(q)), late(60000)]) : await call(q)); },
 };
 const trouble = code => Object.assign(new Error(code), { code });
 // nobody waits for ever. A minute, because the first question may also open a dialog that asks for permission
 const late = ms => new Promise((_, no) => setTimeout(() => no(trouble('late')), ms));
 async function call(body) {
-  if (!SERVER || !word) throw trouble('word'); const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000);
+  if (!SERVER) throw trouble('down'); const stop = new AbortController(), t = setTimeout(() => stop.abort(), 30000);
   try {
-    const r = await fetch(SERVER, { method: 'POST', headers: { 'content-type': 'application/json', 'x-word': encodeURIComponent(word) }, body: JSON.stringify(body), signal: stop.signal, credentials: 'omit', referrerPolicy: 'strict-origin' });
-    const d = await r.json().catch(() => ({})); if (!r.ok) throw trouble(d.code || (r.status === 401 ? 'word' : r.status === 429 ? 'slow' : 'down')); last = ''; return d;
-  } catch (e) { const code = e.code && typeof e.code === 'string' ? e.code : e.name === 'AbortError' ? 'late' : 'net'; last = code; throw trouble(code); } finally { clearTimeout(t); }
+    const r = await fetch(SERVER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal, credentials: 'omit', referrerPolicy: 'strict-origin' });
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw trouble(d.code || (r.status === 429 ? 'slow' : 'down')); return d;
+  } catch (e) { const code = e.code && typeof e.code === 'string' ? e.code : e.name === 'AbortError' ? 'late' : 'net'; throw trouble(code); } finally { clearTimeout(t); }
 }
 export const TROUBLE = {
-  word: 'The invitation word was not recognised. Enter it again, or pick a written line.', guess: 'Too many wrong words. Wait ten minutes and try again.', slow: 'Too many words at once. Wait a minute, or pick a written line.', day: 'That was all the free talk for today. The written lines still work.',
-  late: 'They were distracted and did not hear you. Your words are still here, so try again.', net: 'No connection right now. Your words are still here.', down: 'The line is down right now. Your words are still here, and the written lines still work.', empty: 'They did not quite catch that. Your words are still here.', refused: 'They pretend not to have heard that. Try saying it another way.', spent: 'The talk budget for this month is used up. The written lines still work.',
+  slow: 'You are talking faster than they can drink. Wait a minute, or pick a line below.', day: 'They have listened enough for one day. Pick a line below.', spent: 'It is too loud in here for long answers. Pick a line below.',
+  late: 'They were distracted and did not hear you. Your words are still here, so try again.', net: 'No connection right now. Your words are still here.', down: 'Somebody dropped a tray, and nobody heard you. Your words are still here. Try again, or pick a line below.', empty: 'They did not quite catch that. Your words are still here.', refused: 'They pretend not to have heard that. Try saying it another way.',
 };
 // everything the judge needs to know about the moment
 const best = o => (o.kind === 'claim' ? (o.truth ? (o.rel ? 13 : 4) : -13) : o.kind === 'pair' || o.kind === 'why' ? (o.right ? 13 : -5) : o.kind === 'tale' ? -9 : o.gain || 0);
