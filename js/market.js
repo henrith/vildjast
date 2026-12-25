@@ -88,7 +88,7 @@ export function farmDay(s, ids, fee, fit, tips = 0) {
   const want = wines.map(w => ({ w, love: clamp((w.score - 45) / 40, 0.1, 1.15) }));
   for (const { w, love } of want.sort((a, b) => b.love - a.love)) {
     const q = Math.min(w.bottles, left, Math.round(guests * t.buys * more * love / Math.sqrt(wines.length))), price = Math.round(fairPrice(s, w) * 1.12);
-    w.bottles -= q; left -= q; sold += q; money += q * price; if (q) s.stats.top = Math.max(s.stats.top || 0, price); if (q) lines.push({ name: w.name, q, price });
+    w.bottles -= q; left -= q; sold += q; money += q * price; if (q && price > (s.stats.top || 0)) { s.stats.top = price; s.stats.topBy = { id: null, name: w.name, year: w.year, price }; } if (q) lines.push({ name: w.name, q, price });
   }
   if (s.perk?.tips) money += tips * (s.perk.tips - 1);
   if (s.kit.hive) money += guests * 35;

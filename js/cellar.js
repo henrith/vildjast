@@ -59,7 +59,7 @@ export function makeLot(s, batch, { style, vessel, yeast }, again) { // again: {
     year: calendar(s), grape: batch.grape, name: g.name, block: batch.block, week: batch.week, picked: batch.date,
     style, vessel, yeast, litres, oe: round(batch.oe * dry), ta0: round(batch.ta * (1 + (dry - 1) * 0.45), 1), ripe: batch.ripe, rot: style === 'noble' ? rotten : batch.rot, wet: batch.wet, mildew: batch.mildew,
     old: batch.old, age: batch.age, prune: batch.prune, thinned: batch.thinned, soil: Math.round(s.soil),
-    kg: batch.kg, s0: s.soil, orc: s.critters.orchid ? 1 : 0, rot0: rotten, must: dry > 1 ? [batch.oe, batch.ta] : null, strict: !!batch.strict, more: batch.more || 0, alts: batch.alts || null, // enough to live it again
+    kg: batch.kg, s0: s.soil, orc: s.critters.orchid ? 1 : 0, rot0: rotten, must: dry > 1 ? [batch.oe, batch.ta] : null, strict: !!batch.strict, more: batch.more || 0, alts: batch.alts || null, swept: s.swept === s.year ? 1 : undefined, // enough to live it again
     f: { stage: 0, yeast: 0, va: 0, stink: 0, mouse: 0, funk: 0, ext: 0, heat: 0, malo: false, so2: 0, acts: [] },
   };
   const r = stream(s.seed, 'must', s.year, batch.block);
@@ -67,7 +67,7 @@ export function makeLot(s, batch, { style, vessel, yeast }, again) { // again: {
   // every tank has a temperament. The grapes, the soil and the vessel all have a say in which.
   const wild = yeast === 'wild', odds = {
     calm: 26 + s.soil * 0.35 + (wild ? 0 : 30), reductive: 20 + (vessel === 'steel' ? 12 : 0) + (s.soil < 35 ? 6 : 0),
-    volatile: (s.swept === s.year ? 8 : 15) + (style === 'noble' ? 0.08 : batch.rot) * 120 + (vessel === 'barrel' ? 10 : 0), sluggish: wild ? 24 - s.soil * 0.15 + batch.mildew * 40 : 0,
+    volatile: (lot.swept ? 8 : 15) + (style === 'noble' ? 0.08 : batch.rot) * 120 + (vessel === 'barrel' ? 10 : 0), sluggish: wild ? 24 - s.soil * 0.15 + batch.mildew * 40 : 0,
     mousy: wild ? clamp((8.4 - batch.ta) * 9, 2, 34) + (vessel === 'amphora' ? 8 : 0) : 2,
   };
   let roll = r() * Object.values(odds).reduce((a, b) => a + b, 0);
@@ -272,11 +272,11 @@ export function twins(type, c, tags, n = 3, pool = WINES) {
 
 // ---------- living it again ----------
 // Everything about a tank that chance and choice did not decide later. With this and the vineyard code the same year can be rerun exactly.
-const KEEP = ['id', 'year', 'grape', 'block', 'week', 'picked', 'kg', 'oe', 'ta0', 'ripe', 'rot', 'rot0', 'mildew', 'old', 'age', 'prune', 'thinned', 's0', 'orc', 'strict', 'alts', 'more', 'wet', 'must', 'style', 'vessel', 'yeast', 'hand'];
+const KEEP = ['id', 'year', 'grape', 'block', 'week', 'picked', 'kg', 'oe', 'ta0', 'ripe', 'rot', 'rot0', 'mildew', 'old', 'age', 'prune', 'thinned', 's0', 'orc', 'strict', 'alts', 'more', 'wet', 'must', 'style', 'vessel', 'yeast', 'hand', 'swept'];
 export const recipe = lot => { const h = { acts: [...lot.f.acts] }; for (const k of KEEP) if (lot[k] !== undefined && lot[k] !== null && lot[k] !== false) h[k] = lot[k]; return h; };
 // ch: anything that should have been different, e.g. { yeast: 'packet' } or { acts: [...] }
 export function relive(s, h, ch = {}) {
-  const x = { ...h, ...ch }, year = x.year - R.firstYear - (s.y0 || 0) + 1, was = { y0: s.y0, perk: s.perk,  seed: s.seed, siteId: s.siteId, year, soil: x.s0, critters: x.orc ? { orchid: 1 } : {}, lots: [] };
+  const x = { ...h, ...ch }, year = x.year - R.firstYear - (s.y0 || 0) + 1, was = { y0: s.y0, perk: s.perk,  seed: s.seed, siteId: s.siteId, year, soil: x.s0, critters: x.orc ? { orchid: 1 } : {}, swept: x.swept ? year : 0, lots: [] };
   const batch = { grape: x.grape, block: x.block, week: x.week, date: x.picked, kg: x.kg, oe: x.must?.[0] ?? x.oe, ta: x.must?.[1] ?? x.ta0, ripe: x.ripe, rot: x.rot || 0, rot0: x.rot0, mildew: x.mildew || 0, old: !!x.old, age: x.age, prune: x.prune, thinned: !!x.thinned, strict: !!x.strict, alts: x.alts, wet: x.wet, more: x.more };
   const lot = makeLot(was, batch, x, { id: x.id, mood: x.mood });
   for (const a of x.acts) tend(was, lot, a);

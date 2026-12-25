@@ -1,6 +1,6 @@
-// The small i beside a word, and the card it opens. Hover with a mouse, tap on a phone, focus with a keyboard.
+// The small i beside a word, and the card it opens. Other things can open one too: data-card (a postcard) and data-peek (only when a mouse points at it). Hover with a mouse, tap on a phone, focus with a keyboard.
 import { TERMS } from './nerd.js';
-import { esc } from './art.js';
+import { esc, paintArt } from './art.js';
 
 const KEY = 'vildjast.info', mem = { off: false, read: {} };
 try { const m = JSON.parse(localStorage.getItem(KEY) || '{}'); mem.off = !!m.off; mem.read = m.read || {}; } catch { /* a private window forgets, and that is fine */ }
@@ -13,16 +13,21 @@ const paintSwitch = () => document.body.classList.toggle('noi', mem.off);
 export const info = (k, n = '') => `<button type="button" class="i${mem.read[k] ? ' read' : ''}" id="i-${k}${n}" data-info="${k}" aria-label="What is ${esc(TERMS[k].t.replace(/^What /, 'what ').toLowerCase())}?">i</button>`;
 export const layers = (k, h = 'h3') => { const t = TERMS[k], g = t.game?.(); return `<${h}>${esc(t.t)}</${h}><p>${esc(t.say)}</p>${g ? `<p class="here"><b>In this game</b>${esc(g)}</p>` : ''}${t.nerd ? `<div class="nerd"><b>For wine nerds</b><p>${esc(t.nerd)}</p><p class="src">${t.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p></div>` : ''}`; };
 
-let box = null, from = null, pinned = false, timer = 0;
-function shut(back) { clearTimeout(timer); if (!box || box.hidden) return false; box.hidden = true; from?.removeAttribute('aria-expanded'); if (back) from?.focus({ preventScroll: true }); from = null; pinned = false; return true; }
+// what stands in the box, for each kind of thing that opens it
+const KIND = { info: k => TERMS[k] && { label: TERMS[k].t, html: layers(k) } };
+export const teach = (kind, f) => { KIND[kind] = f; };
+const kindOf = el => (el.dataset.info ? 'info' : el.dataset.card ? 'card' : 'peek');
+let box = null, from = null, pinned = false, timer = 0, quiet = false; // quiet: focus is on its way back to the button, which must not open it again
+export const hush = f => { quiet = true; try { f(); } finally { quiet = false; } };
+function shut(back) { clearTimeout(timer); if (!box || box.hidden) return false; box.hidden = true; from?.removeAttribute('aria-expanded'); if (back) hush(() => from?.focus({ preventScroll: true })); from = null; pinned = false; return true; }
 function show(el, pin) {
-  clearTimeout(timer); const k = el.dataset.info; if (!TERMS[k]) return;
+  clearTimeout(timer); const kind = kindOf(el), k = el.dataset[kind], t = (from !== el || !box || box.hidden) && KIND[kind]?.(k); if (!t && (from !== el || !box || box.hidden)) return;
   if (!box) { box = document.createElement('div'); box.id = 'tip'; box.tabIndex = -1; box.setAttribute('role', 'dialog'); box.addEventListener('pointerenter', () => clearTimeout(timer)); box.addEventListener('pointerleave', later); document.body.append(box); }
-  if (from !== el || box.hidden) { from?.removeAttribute('aria-expanded'); from = el; box.innerHTML = layers(k); box.setAttribute('aria-label', TERMS[k].t); box.hidden = false; box.scrollTop = 0; place(); }
+  if (from !== el || box.hidden) { from?.removeAttribute('aria-expanded'); from = el; box.dataset.kind = kind; box.innerHTML = t.html; paintArt(box); box.setAttribute('aria-label', t.label); box.hidden = false; box.scrollTop = 0; place(); }
   el.setAttribute('aria-expanded', 'true'); pinned = pin || pinned;
-  if (!mem.read[k]) { mem.read[k] = 1; keep(); for (const e of document.querySelectorAll(`.i[data-info="${k}"]`)) e.classList.add('read'); }
+  if (kind === 'info' && !mem.read[k]) { mem.read[k] = 1; keep(); for (const e of document.querySelectorAll(`.i[data-info="${k}"]`)) e.classList.add('read'); }
 }
-function later() { if (pinned) return; clearTimeout(timer); timer = setTimeout(() => shut(), 220); }
+function later() { clearTimeout(timer); if (pinned) return; timer = setTimeout(() => shut(), 220); }
 function place() {
   if (innerWidth < 560) { box.className = 'low'; box.style.cssText = ''; return; }
   box.className = ''; box.style.cssText = ''; const r = from.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, up = r.bottom + 10 + h > innerHeight - 10 && r.top - 10 - h > 10;
@@ -32,10 +37,10 @@ function place() {
 // after the page has been drawn again the button may be a new one with the same id
 export function settleInfo() { if (!box || box.hidden) return; if (from?.isConnected) return; const again = from && document.getElementById(from.id); if (again) { from = again; from.setAttribute('aria-expanded', 'true'); if (innerWidth >= 560) place(); } else shut(); }
 export function listenInfo() {
-  paintSwitch(); const at = ev => ev.target.closest?.('.i[data-info]');
-  document.addEventListener('pointerover', ev => { if (ev.pointerType !== 'mouse') return; const el = at(ev); if (!el || el === from) return; clearTimeout(timer); timer = setTimeout(() => { if (el.isConnected) { pinned = false; show(el); } }, 130); });
-  document.addEventListener('pointerout', ev => { if (ev.pointerType === 'mouse' && at(ev)) later(); });
-  document.addEventListener('focusin', ev => { const el = at(ev); if (el?.matches(':focus-visible')) show(el); else if (box && !box.hidden && !box.contains(ev.target) && !pinned) shut(); });
+  paintSwitch(); const at = (ev, peek = '') => ev.target.closest?.('.i[data-info],[data-card]' + peek), peeks = ',[data-peek]';
+  document.addEventListener('pointerover', ev => { if (ev.pointerType !== 'mouse') return; const el = at(ev, peeks); if (!el || el.contains(ev.relatedTarget)) return; clearTimeout(timer); if (el === from) return; timer = setTimeout(() => { if (el.isConnected) { pinned = false; show(el); } }, 130); });
+  document.addEventListener('pointerout', ev => { const el = ev.pointerType === 'mouse' && at(ev, peeks); if (el && !el.contains(ev.relatedTarget)) later(); });
+  document.addEventListener('focusin', ev => { if (quiet) return; const el = at(ev); if (el && el === from) return; if (el?.matches(':focus-visible')) show(el); else if (box && !box.hidden && !box.contains(ev.target) && !pinned) shut(); });
   // capture, so a tap on the i never reaches a button or a card behind it
   document.addEventListener('click', ev => {
     const el = at(ev); if (el) { ev.stopPropagation(); ev.preventDefault(); if (from === el && !box.hidden && pinned) shut(); else { show(el, true); if (ev.detail === 0) box.focus({ preventScroll: true }); } return; }

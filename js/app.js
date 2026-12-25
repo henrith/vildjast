@@ -7,7 +7,8 @@ import { layout, hillside, overlay, petsIn, tomteSpot } from './scene.js';
 import { Stage } from './stage.js';
 import { sfx, setMode, getMode, setMood, setWet } from './audio.js';
 import { place } from './vibes.js';
-import { info, settleInfo, listenInfo } from './info.js';
+import { info, settleInfo, listenInfo, hush } from './info.js';
+import { recall } from './flow.js';
 
 export const X = { s: null, U: { screen: 'title', view: 'field', sel: -1, modal: null, toast: null, book: 'basics', remote: { farm: null, road: null } } };
 export const A = {}, IN = {}, V = {}, M = {}; // actions, inputs, views, modals
@@ -26,7 +27,8 @@ export const cost = (h, m) => [h ? hands(h) : '', m ? kr(m) : ''].filter(Boolean
 
 // ---------- drawing ----------
 const last = {};
-function put(id, html) { const el = document.getElementById(id); if (!el || last[id] === html) return; last[id] = html; el.innerHTML = html.replace(/(\d) (?=(?:%|°Oe|g\/l|kg|mm|°C|hl)(?![\w-]))/g, '$1\u00a0'); paintArt(el); }
+// a painted bottle gets a new number every time it is drawn, and that alone is no reason to draw the page again
+function put(id, html) { const el = document.getElementById(id), same = html.replace(/\blb\d+(?=[a-z])/g, 'lb'); if (!el || last[id] === same) return; last[id] = same; for (const k in last) if (k !== id && el.querySelector('#' + k)) delete last[k]; el.innerHTML = html.replace(/(\d) (?=(?:%|°Oe|g\/l|kg|mm|°C|hl)(?![\w-]))/g, '$1\u00a0'); paintArt(el); }
 export const patch = put;
 const wide = () => window.innerWidth >= 1060;
 export function render() {
@@ -49,7 +51,7 @@ export function render() {
   } else { document.body.dataset.view = shell; put('solo', V[shell]()); }
   drawModal(); X.keep?.(); mount(); X.play?.(); const m = X.U.modal; place(...(!m || X.U.screen !== 'play' ? [null] : m.type === 'choose' ? [m.id, m.t ? 'open' : 'shut'] : m.type === 'talk' ? [m.t.id] : m.type === 'letter' && !m.plain ? ['birgitta', 'soft'] : m.type === 'panel' ? ['panel', m.step ? 'open' : 'soft'] : m.type === 'gate' ? ['farm', 'soft'] : m.type === 'game' && m.tune ? [m.tune, m.loud || 'soft'] : [null]));
   const t = document.getElementById('toast'); if (U.toast !== last.toast) { last.toast = U.toast; t.innerHTML = U.toast ? `${U.toast.ic ? critter(U.toast.ic) : ''}<p>${esc(U.toast.text)}</p>` : ''; paintArt(t); t.className = U.toast ? 'show' : ''; }
-  if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
+  if (focus && document.activeElement?.id !== focus) hush(() => document.getElementById(focus)?.focus({ preventScroll: true }));
   // a dialog keeps the keyboard, also when the button you pressed is gone
   if (X.U.modal && !document.getElementById('modal').contains(document.activeElement)) document.getElementById('sheet')?.focus({ preventScroll: true });
   settleInfo();
@@ -121,7 +123,7 @@ export function save() {
 async function flush(k) { if (!cloud[k] || busy[k] || !dirty[k]) return; busy[k] = true; const d = dirty[k]; dirty[k] = null; try { await cloud[k](d); } catch { /* the local copy is still there */ } setTimeout(() => { busy[k] = false; flush(k); }, 4000); }
 export const setCloud = (k, f) => { cloud[k] = f; };
 export function load(k = 'farm') { try { return JSON.parse(localStorage.getItem(KEY[k]) || 'null'); } catch { return null; } }
-export function adopt(d) { if (d?.s?.v === 1) { X.s = d.s; return true; } return false; }
+export function adopt(d) { if (d?.s?.v === 1) { X.s = d.s; recall(X.s); return true; } return false; }
 
 // ---------- input ----------
 export function act(name, v, el) { if (el?.getAttribute('aria-disabled') === 'true') { sfx('tap'); el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); return; } if (!A[name]) return; A[name](v, el); if (X.s?.talk && !X.U.modal) delete X.s.talk; render(); save(); }
@@ -143,7 +145,7 @@ export function listen() {
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
 }
 Object.assign(A, {
-  close: () => { X.U.modal = null; }, go: v => { sfx('page'); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
+  close: () => { X.U.modal = null; }, go: v => { sfx('page'); X.turned?.(); X.U.view = v; scrollTo(0, 0); }, book: () => { sfx('page'); X.turned?.(); X.U.view = X.U.view === 'book' ? 'field' : 'book'; scrollTo(0, 0); },
   sound: () => { setMode((getMode() + 1) % 3); sfx('tap'); try { localStorage.setItem('vildjast.sound', getMode()); } catch { /* fine */ } last.top = ''; },
   stat: v => say({ Money: X.s.road ? 'What is in the glove compartment. Parcels, petrol and people cost more the further you get.' : `Next winter costs ${kr(R.money.yearly + R.money.perBlock * X.s.blocks.filter(b => b.grape).length)}: lease, insurance and upkeep of your vines.${X.s.loan ? ` You owe the bank ${kr(X.s.loan)}.` : ''}`, Hands: X.s.jobs?.ch > 3 ? `Days of work you have left. In harvest you get ${R.hands.perWeek + (X.s.kit.apprentice ? R.hands.apprentice : 0)} a week and can save up to ${R.hands.cap}.` : `Days of extra work for this chapter. Unused ones carry over, up to ${R.chapter.carry}.`, 'Living soil': 'Worms, fungi and roots. It holds water, feeds wild yeast, adds depth to the wine and brings animals. Sulphur and bare earth wear it down.', Reputation: 'How far your name travels. It opens doors and raises prices.', 'Selling days': 'Every trip costs a day. People who come to you cost nothing.' }[v]),
 });

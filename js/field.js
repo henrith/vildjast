@@ -16,6 +16,7 @@ import { sfx } from './audio.js';
 import * as H from './help.js';
 import { harvestWalk, blockHelp, about, TECHTERM } from './help_ui.js';
 import { seasonDock, halt, stylesFor } from './chapter_ui.js';
+import { cardStrips, cardRow } from './post_ui.js';
 
 export const BIRGITTA = { id: 'birgitta', name: 'Birgitta', look: { skin: '#f0c9b0', hair: '#c9c3d4', style: 'bob', top: '#5f9c45', extra: '', glasses: true } };
 // whoever teaches where you are. At home that is Birgitta
@@ -96,12 +97,12 @@ function winterDock() {
   if (X.s.road) return V.roaddock();
   const s = X.s, lots = s.lots.filter(l => !l.done).length, stock = s.cuvees.reduce((a, w) => a + w.bottles, 0), bill = R.money.yearly + R.money.perBlock * s.blocks.filter(b => b.grape).length;
   const todo = [lots && ['cellar', 'bottle', `Blend and bottle ${lots} ${lots === 1 ? 'tank' : 'tanks'}`, 'Nothing can be sold until it is in glass'], stock && s.saleDays && ['sell', 'heart', `Sell your wine`, `${stock} bottles, ${s.saleDays} selling days`], ['shop', 'coin', 'Visit the shop', 'Nets, tanks, sheep']].filter(Boolean);
-  const wish = Flow.WISHES, openW = Object.keys(wish).filter(k => !s.wishes[k]);
+  const wish = Flow.WISHES, openW = Object.keys(wish).filter(k => !s.wishes[k]), doneW = Object.keys(wish).filter(k => s.wishes[k] && !s.post?.includes(k)).sort((a, b) => s.wishes[b] - s.wishes[a]);
   return `<div class="card start"><h3>Before spring ${Sim.calendar(s)}</h3><ul class="todo">${todo.map(([v, ic, t, d]) => `<li><button type="button" id="td-${v}" ${attr('go', v)}>${icon(ic)}<span><b>${t}</b>${d}</span></button></li>`).join('')}${s.year > 1 && !s.blind ? `<li><button type="button" id="td-blind" ${attr('blind')}>${icon('nose')}<span><b>Blind tasting at ${first()}'s</b>Three real bottles in paper bags</span></button></li>` : ''}</ul>
   ${s.finaleReady && !s.finished ? `<p>The seventh vintage is in. When you have bottled and sold what you want, the lease comes up for review.</p>${btn('Hear the verdict', 'verdict', undefined, { cls: 'big', ic: 'star', sub: 'Wine, land, purse and friends' })}` : btn(`Start the ${Sim.calendar(s)} season`, 'season', undefined, { cls: 'big', ic: 'next', sub: `Next winter's bill: ${kr(bill)}` })}</div>
   ${X.U.sel >= 0 ? winterBlock(s.blocks[X.U.sel]) : ''}
   <div class="card"><h3>Between the rows${info('soil')}</h3><div class="opts">${Object.entries(COVERS).map(([k, c]) => `<button type="button" id="cv-${k}" ${attr('cover', k)} aria-pressed="${s.cover === k}"><b>${c.name}</b><span>${c.line}</span><small>Living soil ${c.soil > 0 ? '+' : '−'}${Math.abs(c.soil * (c.soil > 0 ? 1 - s.soil / R.soil.fade : 1)).toFixed(1)} next year. Frost nights ${Math.abs(c.frost)}° ${c.frost > 0 ? 'milder' : 'colder'}</small></button>`).join('')}</div></div>
-  ${openW.length ? `<div class="card post"><h3>Birgitta's postcards</h3><ul>${openW.slice(0, 3).map(k => `<li><b>${wish[k].t}</b> ${wish[k].d}<small>${kr(wish[k].money)}, +${wish[k].rep} reputation</small></li>`).join('')}</ul><button type="button" class="lnk" id="allw" ${attr('wishes')}>All ${Object.keys(wish).length} wishes, ${Object.keys(s.wishes).length} done</button></div>` : ''}`;
+  ${openW.length || doneW.length ? `<div class="card post"><h3>Birgitta's postcards</h3>${s.post?.length ? cardStrips(s.post, 'd') : ''}${doneW.length ? `<p class="fine">On your fridge. Turn one over to read what you did.</p>${cardRow(doneW)}` : ''}${openW.length ? '<h4>Still to win</h4>' : ''}<ul>${openW.slice(0, 3).map(k => `<li><b>${wish[k].t}</b> ${wish[k].d}<small>${kr(wish[k].money)}, +${wish[k].rep} reputation</small></li>`).join('')}</ul><button type="button" class="lnk" id="allw" ${attr('wishes')}>All ${Object.keys(wish).length} wishes, ${Object.keys(s.wishes).length} done</button></div>` : ''}`;
 }
 function winterBlock(b) {
   const s = X.s; if (b.sold) return blockCard(b);

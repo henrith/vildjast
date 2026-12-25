@@ -11,6 +11,7 @@ import { sfx } from './audio.js';
 import { react, playing, toggle, PLAYING } from './vibes.js';
 import { Voice, moment, made, TROUBLE, LONGEST } from './voice.js';
 import { PLACES, CHEWIE } from './places.js';
+import { cardStrips } from './post_ui.js';
 
 const B = Mk.BUYERS, first = b => b.name.split(' ')[0];
 export const mini = w => bottleArt({ type: w.type, colour: wineColour(w.p), label: w.label, name: w.name, year: w.year, grape: w.grapes[0][0], cls: 'mini' });
@@ -126,7 +127,7 @@ M.talk = m => {
     ${moves.length ? `<h4 id="moves" tabindex="-1">Before you say a number</h4><p class="fine">You can do ${t.moves.length ? 'one' : 'two'} of these.</p><div class="moves">${moves.map(o => btn(o.label, 'move', o.id, { sub: o.sub })).join('')}</div>` : ''}</div>`);
   }
   const x = Mk.rel(s, t.id), d = t.sold && t.deals.at(-1), tax = taxPerBottle(landOf(s)), more = t.sold && x.left >= 6 && stock(t.id).some(o => o !== w && !t.deals.some(e => e.id === o.id)) && t.patience > 0, r = m.res;
-  return box(`${d ? `<p class="sold">${d.qty} bottles at ${d.price} kr. <b>${kr(d.qty * d.price)}</b>${tax ? `, less ${kr(d.qty * tax)} in alcohol tax` : ''}.</p><ul class="after">${r.over > 0 ? `<li class="won">${icon('coin')}<span><b>${r.over} kr more a bottle</b> than ${first(b)} had in mind when you sat down. ${kr(r.over * d.qty)}, earned by talking.</span></li>` : ''}${r.top ? `<li>${icon('star')}<span><b>Right at the top.</b> There was not much more to get.</span></li>` : r.cheap ? `<li>${icon('heart')}<span><b>A kind price.</b> They will remember it the next time you meet.</span></li>` : ''}${r.best ? `<li>${icon('star')}<span><b>Your best price with ${first(b)}</b> so far.</span></li>` : ''}${t.only ? `<li>${icon('lock')}<span>${esc(w.name)} is only for ${first(b)} this winter.</span></li>` : ''}</ul>` : ''}${m.won?.length ? m.won.map(k => `<p class="wish">${icon('post')}<span><b>${Flow.WISHES[k].t}.</b> A postcard from Birgitta, with ${kr(Flow.WISHES[k].money)} in it.</span></p>`).join('') : ''}<div class="row">${more ? btn('Pour something else', 'more', undefined, { sub: `They can take ${x.left} more bottles` }) : ''}${btn('Say goodbye', 'bye', undefined, { cls: 'big' })}</div>`);
+  return box(`${d ? `<p class="sold">${d.qty} bottles at ${d.price} kr. <b>${kr(d.qty * d.price)}</b>${tax ? `, less ${kr(d.qty * tax)} in alcohol tax` : ''}.</p><ul class="after">${r.over > 0 ? `<li class="won">${icon('coin')}<span><b>${r.over} kr more a bottle</b> than ${first(b)} had in mind when you sat down. ${kr(r.over * d.qty)}, earned by talking.</span></li>` : ''}${r.top ? `<li>${icon('star')}<span><b>Right at the top.</b> There was not much more to get.</span></li>` : r.cheap ? `<li>${icon('heart')}<span><b>A kind price.</b> They will remember it the next time you meet.</span></li>` : ''}${r.best ? `<li>${icon('star')}<span><b>Your best price with ${first(b)}</b> so far.</span></li>` : ''}${t.only ? `<li>${icon('lock')}<span>${esc(w.name)} is only for ${first(b)} this winter.</span></li>` : ''}</ul>` : ''}${cardStrips(m.won)}<div class="row">${more ? btn('Pour something else', 'more', undefined, { sub: `They can take ${x.left} more bottles` }) : ''}${btn('Say goodbye', 'bye', undefined, { cls: 'big' })}</div>`);
 };
 // what a number would sound like to them, in words
 function zone(m) {
@@ -144,9 +145,11 @@ Object.assign(A, {
   leave: () => { const m = X.U.modal; m.from = m.span; m.t.phase = 'done'; m.lines.push({ them: '“Another time, then.”' }); }, bye: () => { X.U.modal = null; },
   more: () => { const m = X.U.modal; open('choose', { id: m.t.id, into: m.t.inbound, t: m.t }); },
 });
+// the sentence of yours that moved them most, for the back of a postcard. “Three.” says nothing to somebody who did not hear the question
+const moved = m => { const l = m.lines.filter(x => x.kr > 0 && x.me?.startsWith('“') && x.me.trim().split(/\s+/).length > 3 && !x.more).sort((a, b) => b.kr - a.kr)[0]; return l ? { who: m.t.id, text: l.me, kr: l.kr } : null; };
 function settle(price) {
   const s = X.s, m = X.U.modal; m.from = m.span; const q = m.qty, r = Mk.offer(s, m.t, price, q); m.res = r; m.lines.push({ me: `“${q} bottles at ${price}.”`, them: r.text });
-  if (r.r === 'yes') { feel(m, 'happy'); m.won = s.road ? [] : Flow.checkWishes(s); sfx('coin'); react('sold'); chews(m, 'sold'); } else { feel(m, r.r === 'counter' ? 'think' : 'sour'); sfx(r.r === 'counter' ? 'pop' : 'bad'); if (r.r === 'counter') m.price = Math.round((price + r.price) / 2); } bottom();
+  if (r.r === 'yes') { feel(m, 'happy'); m.won = s.road ? [] : Flow.handed(s, Flow.checkWishes(s, moved(m))); sfx('coin'); react('sold'); chews(m, 'sold'); } else { feel(m, r.r === 'counter' ? 'think' : 'sour'); sfx(r.r === 'counter' ? 'pop' : 'bad'); if (r.r === 'counter') m.price = Math.round((price + r.price) / 2); } bottom();
 }
 // after an answer: on a wide page the words come up under the bottle, on a phone we go back up to the face
 const bottom = () => setTimeout(() => {

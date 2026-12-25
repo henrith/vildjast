@@ -21,7 +21,7 @@ export function pour(t, { fizz, done }) {
   let hold = false, flow = 0, level = 0, foam = 0, began = false, idle = 0, over = false, snd = null; const $ = q => t.$(q), B = $('#pg-t'), S = $('#pg-s'), W = $('#pg-c path'), E = $('#pg-e'), F = $('#pg-m'), N = $('#pg-n');
   const press = v => { if (over) return; if (v && !hold) { began = true; snd ??= pourSound(); } hold = v; $('[data-k=pour]')?.classList.toggle('down', v); };
   const pad = $('.pourbox'); pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch { /* fine */ } press(true); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(k, () => press(false)); pad.addEventListener('contextmenu', e => e.preventDefault());
-  t.keys.Space = t.keys.Enter = down => { press(down); }; t.on.pour = () => {};
+  let held = false; t.keys.Space = t.keys.Enter = down => { if (over && !held) return false; held = down; press(down); }; t.on.pour = () => {};
   t.loop((dt, at) => {
     flow = clamp(flow + (hold ? dt / 0.5 : -dt / 0.17), 0, 1); const rate = flow * flow * 0.34; level += rate * dt; foam = fizz ? clamp(foam + rate * dt * 2 - dt * (0.05 + foam * 0.6), 0, 1) : 0;
     const k = Math.min(1, level), y = FOOT - H * k, w = half(k) - 3, dip = Math.max(2, w * 0.13), wob = Math.sin(at * 11) * flow * 2; snd?.set(flow, level);

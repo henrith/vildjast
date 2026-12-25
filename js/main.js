@@ -1,6 +1,7 @@
 import { X, V, render, listen, load, adopt, save, snapshot, setCloud, slot, open, openStudio, say } from './app.js';
 import './field.js'; import { resumeModals } from './field.js'; import './chapter_ui.js'; import './cellar_ui.js'; import './talk_ui.js'; import './sell_ui.js'; import './book_ui.js'; import './help_ui.js'; import './save_ui.js'; import './play.js'; import './openday_ui.js'; import './road_ui.js'; import './dares.js';
 import { setMode } from './audio.js';
+import { recall } from './flow.js';
 import { Voice } from './voice.js';
 import { lostFolk } from './art.js';
 import { whenLost } from './packs.js';
@@ -26,7 +27,7 @@ async function travel(openedAt) {
 async function follow(ref, k, openedAt) {
   try {
     const snap = await new Promise((ok, no) => { let off, done = false; const end = (f, v) => { if (done) return; done = true; f(v); setTimeout(() => off?.(), 0); }; off = ref.onSnapshot(x => { if (!x.metadata.fromCache) end(ok, x); }, e => end(no, e)); });
-    const raw = snap.exists ? snap.data() : null; let far = null, sent = ''; try { far = raw?.json ? JSON.parse(raw.json) : null; } catch { /* unreadable, so ignored */ }
+    const raw = snap.exists ? snap.data() : null; let far = null, sent = ''; try { far = raw?.json ? JSON.parse(raw.json) : null; if (far?.s?.v === 1) recall(far.s); } catch { /* unreadable, so ignored */ } // the same postcards as the open game, or the two would look like different games
     const playing = !!X.s && X.U.screen !== 'title' && slot(X.s) === k, here = playing ? Math.max(openedAt, X.U.savedAt || 0) : load(k)?.at || 0;
     if (far?.s?.v === 1 && far.at > here && !(playing && far.s.seed === X.s.seed && JSON.stringify(far.s) === JSON.stringify(X.s))) { X.U.remote[k] = far; if (playing && !X.U.modal) open('newer', { k }); render(); }
     X.U.cloudy = true; setCloud(k, async d => { const j = JSON.stringify(d.s); if (j === sent || X.U.remote[k]) return; try { await ref.set({ json: JSON.stringify(d), at: d.at, v: 1 }); sent = j; } catch (e) { if (e?.code !== 'unavailable') setCloud(k, null); } });

@@ -13,6 +13,8 @@ import { NAMES, TEND } from './notes.js';
 import { sfx, playWine } from './audio.js';
 import { scene, micro } from './cave.js';
 import { onTable } from './road_ui.js';
+import { cardStrips } from './post_ui.js';
+import { shelf, leftOf } from './shelf_ui.js';
 import { tankNose, cues, slip, helpers, storyButton, practiceCard, about } from './help_ui.js';
 
 export const CLOCKCOL = ['#f0a92c', '#8c5aa8', '#4fa648', '#c9503f'];
@@ -79,15 +81,11 @@ export const twinList = (tw, ghost) => `<ul class="twins">${tw.map(({ w, match, 
 IN.blend = (v, id) => { X.U.blend[id] = +v; document.getElementById('bo-' + id).textContent = v + ' l'; patch('pour', pour()); };
 A.so2 = v => { X.U.so2 = v; sfx('tap'); };
 
-function shelf() {
-  const s = X.s, w = [...s.cuvees].reverse(); if (!w.length) return '';
-  return `<h2 class="gap">On the shelf</h2><ul class="shelf">${w.map(c => `<li><button type="button" id="w-${c.id}" ${attr('wine', c.id)}>${bottleArt({ type: c.type, colour: wineColour(c.p), label: c.label, name: c.name, year: c.year, grape: c.grapes[0][0] })}<b>${esc(c.name)}</b><span>${TYPES[c.type]} ${c.year}</span><span>${c.score} points, ${c.bottles ? c.bottles + ' left' : 'sold out'}</span></button></li>`).join('')}</ul>`;
-}
 A.wine = id => open('wine', { id });
 M.wine = m => {
   const s = X.s, w = s.cuvees.find(x => x.id === m.id), P = w.parts, tw = C.twins(w.type, w.clocks, w.tags, 3);
   return { title: `${esc(w.name)} ${w.year}`, cls: 'wide', body: `<div class="two"><div class="pf2">${bottleArt({ type: w.type, colour: wineColour(w.p), label: w.label, name: w.name, year: w.year, grape: w.grapes[0][0] })}</div><div>
-  <p class="score"><b>${w.score}</b> points ${starRow(C.stars(w.score))}${info('score')}</p><p>${TYPES[w.type]}${info('serve')}, ${w.alc.toFixed(1)} %. ${w.grapes.map(([g, x]) => `${GRAPES[g].name} ${Math.round(x * 100)} %`).join(', ')}. ${w.natural ? 'Wild yeast and' : ''} ${w.so2} mg/l sulphites${w.natural ? ', so you may call it natural' : ''}.${info('natural')}</p>${chips(w.tags)}
+  <p class="score"><b>${w.score}</b> points ${starRow(C.stars(w.score))}${info('score')}</p>${leftOf(w)}<p>${TYPES[w.type]}${info('serve')}, ${w.alc.toFixed(1)} %. ${w.grapes.map(([g, x]) => `${GRAPES[g].name} ${Math.round(x * 100)} %`).join(', ')}. ${w.natural ? 'Wild yeast and' : ''} ${w.so2} mg/l sulphites${w.natural ? ', so you may call it natural' : ''}.${info('natural')}</p>${chips(w.tags)}
   ${partMeters(P)}</div></div>
   ${clockRow(w.clocks, tw[0]?.w.c)}<p class="fine">Dotted hand: ${esc(tw[0]?.w.name || '')}, the closest real wine.</p>
   <ul class="notes">${w.notes.map(x => `<li class="${x.good === true ? 'ok' : x.good === false ? 'bad' : ''}">${x.text}</li>`).join('')}</ul><p class="fine">${!w.aged ? 'Straight from the tank. Keep a few and see.' : w.aged > 0.5 ? 'It has grown in the bottle since you made it.' : w.aged < -0.5 ? 'It was better young. Drink up.' : 'Age has left it about where it was.'}${info('age')}</p>
@@ -111,12 +109,12 @@ IN.wname = v => { X.U.draft.name = v; patch('lbprev', preview()); };
 A.lab = v => { const [k, i] = v.split(':'); X.U.draft.label[k] = +i; sfx('tap'); }; A.dice = () => { X.U.draft.name = dice(); X.U.draft.label = freshLabel(); sfx('pop'); };
 A.cork = () => {
   const s = X.s, d = X.U.draft, ps = parts(); if (!ps.length) return; const prev = s.stats.best;
-  const w = C.bottle(s, ps, { name: d.name.trim() || 'Nameless', so2: X.U.so2 || 'none', label: d.label }); X.U.blend = {}; const won = Flow.checkWishes(s); sfx('cork'); setTimeout(() => sfx(w.score >= 80 ? 'win' : 'good'), 500); open('reveal', { id: w.id, won, record: w.score > prev });
+  const w = C.bottle(s, ps, { name: d.name.trim() || 'Nameless', so2: X.U.so2 || 'none', label: d.label }); X.U.blend = {}; const won = Flow.handed(s, Flow.checkWishes(s)); sfx('cork'); setTimeout(() => sfx(w.score >= 80 ? 'win' : 'good'), 500); open('reveal', { id: w.id, won, record: w.score > prev });
 };
 const VERDICT = q => q >= 92 ? '“I am going to sit down for a moment.”' : q >= 86 ? '“Well. There it is. There it is.”' : q >= 79 ? '“I would pay for this. I would pay for the second one, too.”' : q >= 71 ? '“That is good, honest wine. Do not change your number yet.”' : q >= 62 ? '“It will be lovely with food. A lot of food.”' : q >= 50 ? '“I have made worse. I have also poured it out.”' : '“We could clean the tractor with it.”';
 M.reveal = m => {
   const w = X.s.cuvees.find(x => x.id === m.id), P = w.parts, weak = Object.keys(P).sort((a, b) => P[a] - P[b])[0], tw = C.twins(w.type, w.clocks, w.tags, 2);
   return { title: `${esc(w.name)} ${w.year}`, cls: 'wide', x: false, body: `<div class="two"><div class="pf2 pop">${bottleArt({ type: w.type, colour: wineColour(w.p), label: w.label, name: w.name, year: w.year, grape: w.grapes[0][0] })}</div><div><p class="score big"><b>${w.score}</b> points ${starRow(C.stars(w.score))}${info('score')}</p>${m.record ? '<p class="new">Your best wine so far.</p>' : ''}<div class="bubble">${portrait(guide(), w.score >= 71 ? 'happy' : w.score >= 58 ? 'think' : 'sour')}<div><p>${VERDICT(w.score)}</p><p>${{ fruit: 'The fruit held it back. Pick closer to the middle of the style\'s window, and keep rot and mildew out.', balance: 'Balance held it back. A splash of something with more acid, or more body, could have evened it out.', clean: 'The cellar held it back. When a tank smells wrong, treat the cause and not the noise.', depth: 'It could use more depth. That comes from living soil, old vines, wild yeast and a second or third wine in the blend.' }[weak]}</p></div></div>${chips(w.tags)}</div></div>
-  ${m.won?.length ? m.won.map(k => `<p class="wish">${icon('post')}<span><b>${Flow.WISHES[k].t}.</b> A postcard from Birgitta, with ${kr(Flow.WISHES[k].money)} in it.</span></p>`).join('') : ''}
+  ${cardStrips(m.won)}
   <h4>If you know these, you know roughly how it tastes</h4>${twinList(tw)}<div class="row">${storyButton(w)}${btn('Listen to it', 'hear', w.id, { ic: 'note' })}${btn('To the shelf', 'close', undefined, { cls: 'big' })}</div>` };
 };

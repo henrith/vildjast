@@ -1,0 +1,46 @@
+/* the short list you take along when you sell */
+.stock{background:var(--paper);border-radius:12px;padding:14px 18px 12px;margin:0 0 22px}.stock h2{font-size:20px;margin:0 0 6px}
+.stock ul{columns:auto 250px;column-gap:30px}.stock li{break-inside:avoid}
+.stock button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:9px;align-items:center;width:100%;min-height:32px;padding:3px 6px;margin:0;border:0;border-radius:6px;background:none;text-align:left;font-size:15.5px;line-height:1.25}
+.stock button:hover{background:var(--panel)}.stock i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 45%,var(--ink))}
+.stock span{overflow-wrap:anywhere}.stock small{color:var(--soft);font-size:13.5px;white-space:nowrap}.stock b{font-weight:800;font-variant-numeric:tabular-nums}
+.mail{margin:0 0 22px}.mail .wish:first-child{margin-top:0}
+
+/* bottle ends in a rack. Full: still here. A ring: gone */
+.rack i{display:inline-block;width:12px;height:12px;margin:0 2px 2px 0;border-radius:50%;vertical-align:top;background:var(--c,var(--soft));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c,var(--soft)) 45%,var(--ink))}
+.rack i.o{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--soft) 60%,transparent)}
+.years{background:var(--paper);border-radius:12px;padding:8px 18px 14px}
+.years li{display:grid;grid-template-columns:52px minmax(0,1fr) 158px;gap:0 16px;align-items:center;padding:11px 0 0}.years li>b{font:400 20px/1 var(--display)}.years li>p{margin:0;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}.years li>p b{font-weight:800}.years li>p>span{color:var(--soft)}.years .pts2{display:block;margin-top:2px;font-size:14px;color:var(--ink)!important}.years .pts2 b{font-size:14px}.years .pts2 .ic{width:13px;height:13px}.years li>.fine{grid-column:2/4;text-align:left;font-size:14px}
+.years .rack{line-height:0;padding:0 0 5px;border-bottom:5px solid #c98a55;border-radius:0 0 3px 3px}.years .seg{margin-right:6px;cursor:pointer}.years .seg:hover i{filter:brightness(1.12);transform:scale(1.18)}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:5px 21px;margin:2px 0 0}.key>span{display:inline-flex;align-items:center;gap:7px}.years .key{margin-top:14px}.key .rack{border:0;padding:0;line-height:0}.key .rack i{margin:0}
+h2 small{font:500 16px var(--text);color:var(--soft);margin-left:6px;white-space:nowrap}
+
+/* the wines, year by year */
+.vints section{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px 14px;padding:12px 0}.vints section+section{border-top:2px solid var(--sunk)}.vints h3{font-size:22px;margin:8px 0 0}
+.vints ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,282px),1fr));gap:10px}
+.vints button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;width:100%;height:100%;border:0;border-radius:11px;background:var(--paper);padding:11px 14px 11px 10px;text-align:left;font-size:14.5px;line-height:1.35}.vints button:hover{box-shadow:0 0 0 2px var(--edge)}
+.vints .mini{height:112px;margin:0 auto}.vints strong{display:block;font:400 18px/1.15 var(--display)}.vints .ty,.vints .pts2{display:block;color:var(--soft)}.vints .pts2{color:var(--ink);margin:1px 0 5px}.pts2 b{font-weight:800;font-size:16px}.pts2 .stars .ic{width:16px;height:16px}.pts2 .stars{margin-left:4px;vertical-align:-3px}
+.lefts{display:block;font-size:14px;line-height:1.35}.lefts .rack{display:block;line-height:0;margin-bottom:4px}.lefts .rack i{width:9px;height:9px;margin:0 2px 2px 0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,var(--ink))}.lefts .rack i.o{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 65%,transparent)}.lefts b{font-weight:800;font-size:16px}
+.vints.gone ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:4px 10px}.vints.gone button{grid-template-columns:26px minmax(0,1fr);gap:11px;background:none;padding:6px 8px}.vints.gone button:hover{background:var(--paper);box-shadow:none}.vints.gone .mini{height:56px;filter:saturate(.45);opacity:.72}.vints.gone strong{font-size:16px}.vints.gone .pts2{margin:0}.vints.gone .pts2 b{font-size:14.5px}.vints.gone .pts2 .ic{width:13px;height:13px}
+@media(max-width:640px){.years{padding-inline:14px}.years li{grid-template-columns:auto 1fr;gap:6px 12px}.years li>p{grid-column:2;grid-row:1}.years .rack{grid-column:1/3}.years li>.fine{grid-column:2;text-align:right}.vints section{grid-template-columns:minmax(0,1fr);gap:8px}.vints h3{margin:0}.stock ul{columns:1}}
+
+/* a postcard: the picture side, small enough to hold between two fingers */
+.pfront{position:relative;display:block;flex:none;width:92px;aspect-ratio:3/2;overflow:hidden;border:3px solid #fffaf0;border-radius:2px;background:#8fb0b8 50% 60%/cover;box-shadow:0 1px 0 #2a152655,0 3px 9px #1a0c1845;transform:rotate(-2.5deg);transition:transform .16s}
+.pfront svg.bottle{position:absolute;right:7%;bottom:-34%;height:122%;width:auto;filter:drop-shadow(-2px 2px 2px #1a0c1866)}.pfront .portrait{width:100%;height:100%;object-fit:cover;object-position:50% 22%}.pfront .cr{position:absolute;right:4%;bottom:-4%;width:58%}
+.wish{width:100%;border:0;text-align:left;font-size:inherit;line-height:1.4;cursor:pointer}button.wish>span:last-child{flex:1}.wish u{display:block;font-weight:700;text-decoration-thickness:1.5px;text-underline-offset:3px}button.wish:hover,button.wish[aria-expanded=true]{background:color-mix(in srgb,var(--sun) 86%,#fff)}
+[data-card]:hover .pfront,[data-card][aria-expanded=true] .pfront{transform:rotate(1.5deg) scale(1.05)}
+.wishes .done{padding:0;background:none}.wishes .done .wish{margin:0;background:var(--leafbg);color:var(--ink);height:100%;font-size:15px;padding:12px 14px}.wishes .done .wish:hover,.wishes .done .wish[aria-expanded=true]{background:color-mix(in srgb,var(--leafbg) 84%,var(--sun))}
+.fridge{display:flex;flex-wrap:wrap;gap:11px 12px;margin:8px 0 6px}.fridge button{border:0;background:none;padding:0;border-radius:3px}.fridge .pfront{width:84px}.fridge button:nth-child(3n+2) .pfront{transform:rotate(2deg)}.fridge button:nth-child(4n) .pfront{transform:rotate(-1deg)}
+.post .wish{margin:6px 0 0}
+/* and the back of it. Paper stays paper, also at night */
+#tip[data-kind=card]{--ink:#2a1526;--soft:#5b4757;--paper:#fffaf0;--link:#8c1a3d;width:min(432px,calc(100vw - 24px));padding:16px 20px 14px;background:#fffaf0;color:#2a1526;border-radius:4px;color-scheme:light}#tip.low[data-kind=card]{width:auto}
+.pside{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;align-items:center}.pside .pfront{width:104px}#tip .pside h3{font-size:21px;margin:0 0 2px}#tip .pside p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}
+.pmark{display:grid;place-items:center;width:54px;height:54px;border:2px solid #a51f45;border-radius:50%;outline:1.5px solid #a51f45;outline-offset:-6px;color:#a51f45;font-style:normal;transform:rotate(12deg);opacity:.82}.pmark b{font:400 14.5px var(--display)}
+#tip .phand{margin:14px 0 12px;font:600 24px/1.18 var(--hand);color:#2b3568}.phand em{display:block;text-align:right;font-style:normal;margin-top:2px}
+.pback h4{margin:0 0 4px;font-size:15.5px}.pback li{position:relative;padding-left:15px;margin-bottom:5px;font-size:15px;line-height:1.38}.pback li::before{content:"";position:absolute;left:1px;top:.5em;width:6px;height:6px;border-radius:50%;background:#a51f45}
+#tip .ppay{display:flex;align-items:center;gap:6px;margin:12px 0 0;padding-top:10px;border-top:2px solid #e9dcc6;font-size:15px}.ppay .ic{width:20px;height:20px}.ppay .ic+b{margin-right:12px;font-weight:800}
+#tip[data-kind=peek]{width:auto;max-width:320px;padding:10px 14px;pointer-events:none}#tip[data-kind=peek] h3{font-size:17px}#tip[data-kind=peek] p{margin:0;font-size:14.5px}
+@media(prefers-reduced-motion:reduce){.pfront{transition:none}}
+@media(max-width:380px){.pside{position:relative;grid-template-columns:72px minmax(0,1fr)}.pside .pfront{width:72px}.pmark{position:absolute;left:28px;top:-10px;width:44px;height:44px;background:#fffaf0;opacity:1}.pmark b{font-size:12.5px}}
+.pback .won{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;padding:0;align-items:baseline}.pback .won::before{display:none}.pback .won em{min-width:34px;padding:1px 6px 2px;border-radius:5px;background:#dcebc9;color:#2f5f24;font:400 15px/1.3 var(--display);text-align:center}.pback .won b{font-weight:800}.pback .won small{display:block;color:var(--soft);font-size:14px}
+#modal .lefts{margin:4px 0 10px}

@@ -279,7 +279,7 @@ export function offer(s, t, price, qty) {
   const b = BUYERS[t.id], x = rel(s, t.id); qty = Math.min(qty, wantsQty(s, t)); const { lim, hi, v } = span(s, t, qty);
   if (price <= lim) {
     const kind = price < v * 0.86, top = price >= lim * 0.97, best = !!x.best && price > x.best.price; if (!x.best || price > x.best.price) x.best = { price, name: t.w.name, year: t.w.year };
-    t.hi0 = began(s, t, qty); deal(s, t, price, qty); s.stats.talk = Math.max(s.stats.talk || 0, price - t.hi0); return { r: 'yes', cheap: kind, top, best, text: kind ? b.cheap : b.yes, over: price - t.hi0 };
+    t.hi0 = began(s, t, qty); deal(s, t, price, qty); if (price - t.hi0 > (s.stats.talk || 0)) { s.stats.talk = price - t.hi0; s.stats.talkBy = { id: t.id, name: t.w.name, year: t.w.year, from: t.hi0, to: price }; } return { r: 'yes', cheap: kind, top, best, text: kind ? b.cheap : b.yes, over: price - t.hi0 };
   }
   t.patience--; if (price > hi * 1.5) t.patience--; const far = price > Math.max(hi, lim * S.insultAt);
   if (far) { t.interest = clamp(t.interest - 5); t.counter = 0; }
@@ -292,7 +292,7 @@ function deal(s, t, price, qty) {
   const x = rel(s, t.id), b = BUYERS[t.id], v = worth(s, t, qty);
   earn(s, price * qty, `Sold to ${b.place}`); alcoholTax(s, qty); t.w.bottles -= qty; x.left = Math.max(0, x.left - qty); x.bought += qty; s.stats.sold += qty; if (t.only) t.w.only = { id: t.id, year: s.year };
   t.w.out = { year: s.year, id: t.w.out?.year === s.year && t.w.out.id !== t.id ? '*' : t.id }; // who pours it this winter, * for more than one
-  s.stats.top = Math.max(s.stats.top || 0, price);
+  if (price > (s.stats.top || 0)) { s.stats.top = price; s.stats.topBy = { id: t.id, name: t.w.name, year: t.w.year, price }; }
   // trust follows volume: two cases earn all of it, and one evening has a ceiling
   const part = clamp(Math.min(qty / S.fullTrust, S.visitCap - (t.trust || 0)), 0, 1); t.trust = (t.trust || 0) + part;
   const heart = clamp((t.interest - 44) / 75, -0.2, 0.7) + (price < v * 0.86 ? 0.2 : 0);
