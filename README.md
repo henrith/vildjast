@@ -41,4 +41,5 @@ The grapes, places, customs, rules and comparison bottles are real, and the fiel
 - [three.js](https://threejs.org), MIT licence, loaded from jsDelivr
 - Fonts from Google Fonts: Alegreya Sans, Anton, Caprasimo, Caveat, Fraunces, Limelight, Yesteryear and Young Serif
 - Sound: real recordings by real musicians and field recordists, each under its own open licence. The full list is in [sound/CREDITS.md](sound/CREDITS.md)
-- All pictures are drawn by code. No image generator was used. Made together with Claude.
+- Photos of real bottles belong to Systembolaget and the producers. They are not in this repository: the page shows them straight from Systembolaget's own site, and paints a bottle instead when one does not load. Systembolaget has nothing to do with the game, and the wines are ordered, bought and picked up there.
+- All other pictures are drawn by code. No image generator was used. Made together with Claude.

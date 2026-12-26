@@ -5,6 +5,7 @@ import { GRAPES, tag } from './world.js';
 import * as Sim from './sim.js';
 import * as C from './cellar.js';
 import { WINES, urlOf, TYPES, CLOCKS } from './wines.js';
+import { real } from './photos.js';
 import * as Flow from './flow.js';
 import { tankArt, glass, wineColour, bottleArt, clock, bunch, GLASS, LABEL_BG, LABEL_FONT, LABEL_SHAPE, LABEL_ART, labelArt, portrait } from './art.js';
 import { SHAPES } from './labels.js';
@@ -77,7 +78,7 @@ function pour() {
   ${ps.filter(x => x.lot.left - x.share >= 0.5 && x.lot.left - x.share < R.dregs).map(x => `<p class="fine leaves">That leaves ${Math.round(x.lot.left - x.share)} litres of ${x.lot.name}, too little to bottle. ${first()} will cook with it.</p>`).join('')}
   ${btn('Bottle it', 'bottling', undefined, { cls: 'big', ic: 'bottle', sub: `${n} bottles, ${kr(n * R.money.bottle)}`, off: n < 12 ? 'At least 12 bottles, please' : '' })}`;
 }
-export const twinList = (tw, ghost) => `<ul class="twins">${tw.map(({ w, match, same }) => `<li>${glass(GLASS[w.type], { fizz: w.type === 'sparkling' || w.type === 'petnat' })}<div><b>${esc(w.name)}</b> ${esc(w.maker)}${w.year ? ' ' + w.year : ''}<span>${esc(w.from)}, ${w.price} kr for ${w.ml / 10} cl</span><span>Body ${w.c[1]}, acidity ${w.c[2]}, grip ${w.c[3]}${same.length ? `. Shares ${same.slice(0, 3).map(tag).join(', ')}` : ''}</span><a href="${urlOf(w)}" target="_blank" rel="noopener">See it at Systembolaget</a></div><em>${match} %<small>alike</small></em></li>`).join('')}</ul>`;
+export const twinList = (tw, ghost) => `<ul class="twins">${tw.map(({ w, match, same }) => `<li>${real(w, '', 100)}<div><b>${esc(w.name)}</b> ${esc(w.maker)}${w.year ? ' ' + w.year : ''}<span>${esc(w.from)}, ${w.price} kr for ${w.ml / 10} cl</span><span>Body ${w.c[1]}, acidity ${w.c[2]}, grip ${w.c[3]}${same.length ? `. Shares ${same.slice(0, 3).map(tag).join(', ')}` : ''}</span><a href="${urlOf(w)}" target="_blank" rel="noopener">See it at Systembolaget</a></div><em>${match} %<small>alike</small></em></li>`).join('')}</ul>`;
 IN.blend = (v, id) => { X.U.blend[id] = +v; document.getElementById('bo-' + id).textContent = v + ' l'; patch('pour', pour()); };
 A.so2 = v => { X.U.so2 = v; sfx('tap'); };
 

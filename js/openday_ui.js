@@ -7,6 +7,7 @@ import * as Mk from './market.js';
 import * as Flow from './flow.js';
 import { landOf } from './sim.js';
 import { TYPES } from './wines.js';
+import { real } from './photos.js';
 import { portrait, bottleArt, wineColour, GLASS } from './art.js';
 import { GAMES, calm, key, hurryKey } from './play.js';
 import { glassSvg, pour, POURED } from './pour.js';
@@ -15,7 +16,7 @@ import { sfx } from './audio.js';
 import { cardStrips } from './post_ui.js';
 
 const stock = () => X.s.cuvees.filter(w => w.bottles >= 6), here = () => SITES.find(x => x.id === X.s.siteId);
-export const bottleOf = w => (w.ref ? bottleArt({ type: w.type, label: { bg: w.ref.nr % 5, art: w.ref.nr % 7, font: w.ref.nr % 3, shape: w.ref.nr % 4 }, name: w.name.split(/[ ,]/).slice(0, 2).join(' '), year: w.year, cls: 'mini' }) : bottleArt({ type: w.type, colour: wineColour(w.p), label: w.label, name: w.name, year: w.year, grape: w.grapes[0][0], cls: 'mini' }));
+export const bottleOf = w => (w.ref ? real(w.ref, 'mini') : bottleArt({ type: w.type, colour: wineColour(w.p), label: w.label, name: w.name, year: w.year, grape: w.grapes[0][0], cls: 'mini' }));
 export const shade = w => (w.p ? wineColour(w.p) : GLASS[w.type]);
 const bars = w => `<span class="cl4">${[['Sweet', 0], ['Body', 1], ['Acid', 2], ['Grip', 3]].map(([l, i]) => `<span><i><b style="height:${clamp(w.clocks[i] / 12 * 100, 6, 100)}%"></b></i><em>${Math.round(w.clocks[i])}</em>${l}</span>`).join('')}</span>`;
 export const wineCard = (w, k, { off = '', cls = '' } = {}) => `<button type="button" class="wc ${cls}" data-k="${k}" data-v="${w.id}"${off ? ' aria-disabled="true"' : ''} aria-label="${esc(w.name)}, ${TYPES[w.type]}. Sweetness ${Math.round(w.clocks[0])}, body ${Math.round(w.clocks[1])}, acidity ${Math.round(w.clocks[2])}, grip ${Math.round(w.clocks[3])}. ${w.alc.toFixed(1)} per cent. ${w.tags.slice(0, 4).map(tag).join(', ')}">${bottleOf(w)}<span class="wt"><b>${esc(w.name)}</b><small>${w.ref ? esc(w.maker) : 'Yours'} · ${TYPES[w.type]} · ${w.alc.toFixed(1)} %</small>${bars(w)}<small class="tg">${w.tags.slice(0, 4).map(tag).join(', ')}</small></span></button>`;

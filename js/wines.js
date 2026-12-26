@@ -61,7 +61,6 @@ export const WINES = [
   W(7021701, 'Les Sorts Selecció', 'Celler el Masroig', 2023, 'Montsant, Spain', 'red', [1, 9, 9, 9], 119, 750, 14, ['cherry', 'oak', 'plum', 'cocoa', 'pepper'], 'Carinyena and Garnatxa country.'),
   W(60147501, 'Pissarres', 'Costers del Priorat', 2023, 'Priorat, Spain', 'red', [1, 8, 10, 8], 149, 750, 14.5, ['raspberry', 'cherry', 'herbs', 'violet', 'oak'], 'Black slate in a bottle.'),
   W(1228401, 'Riesling Organic Réserve', 'Jean Biecher', 2025, 'Alsace, France', 'white', [1, 4, 10, 1], 119, 750, 12, ['greenapple', 'melon', 'herbs', 'pineapple'], 'Light, dry and quick.'),
-  W(524401, 'Gewurztraminer Réserve', 'Gustave Lorentz', 2025, 'Alsace, France', 'white', [3, 5, 8, 1], 129, 750, 14, ['rose', 'lychee', 'apricot', 'honey'], 'Roses, and a little sugar left in it.'),
   W(5520601, 'Petite Orange Pinot Gris', 'Iconic Wines', 2025, 'Alsace, France', 'orange', [2, 5, 9, 3], 125, 750, 12.5, ['apricot', 'cloudberry', 'whitepepper'], 'Pink-skinned Pinot Gris, left on those skins.'),
   W(773701, 'Crémant d\'Alsace Carte Noir Brut', 'Charles Wantz', 2024, 'Alsace, France', 'sparkling', [1, 5, 10, 1], 139, 750, 12, ['greenapple', 'pear', 'bread', 'lemon'], 'The second ferment happens in the bottle.'),
   W(9310002, 'Pinot Gris Sélection de Grains Nobles', 'Domaine Fernand Engel', 2015, 'Alsace, France', 'sweet', [10, 8, 10, 1], 249, 500, 12, ['apricot', 'hazelnut', 'orange', 'honey'], 'Berry by berry, noble rot only.'),

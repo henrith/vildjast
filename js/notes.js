@@ -69,6 +69,7 @@ export const BOOK = {
   real: { t: 'What is real', sections: () => [
     ['Taken from life', [
       'The taste clocks, prices and article numbers of real bottles were read from Systembolaget\'s product pages in December 2026. The site shows no grip clock for most white, rosé and sparkling wines, so those are set to 1 here, or 2 to 3 where the text mentions grip.',
+      'The photos of real bottles are Systembolaget\'s, shown straight from their site. The year on the label can be older than the one named beside it. Systembolaget has nothing to do with the game, and ordering, buying and picking up a bottle all happen with them. If a photo does not come through, you see a bottle we painted instead.',
       'Heat sums follow a thesis from the Swedish University of Agricultural Sciences, which measured 839, 888 and 937 growing degree days at Alnarp in 2011, 2012 and 2013.',
       'Farm sales have been legal since 1 June 2025, as a trial. Visitors must pay for a tour, lecture or tasting of at least 30 minutes, be 20 or older, and may buy at most 3 litres of wine each.',
       'Alcohol tax on wine is 29.58 kr per litre. Since 1 July 2026 small independent producers pay half.',
